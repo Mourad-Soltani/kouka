@@ -1,0 +1,1 @@
+{"id": "sample-easy-001", "question": "What is the capital of France?", "answerable": true, "difficulty": "easy", "gold_answer": "Paris", "acceptable_answers": ["Paris"], "required_citations": ["geo-facts#capitals"]}

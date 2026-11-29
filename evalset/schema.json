@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kouka.ai/evalset/schema.json",
+  "title": "Kouka Eval Item",
+  "description": "Schema for gold-set and public_dev evaluation items. Week 1 scaffold per Week 2 §2 (inferred from ENGINEERING_HANDOFF.md acceptance criteria).",
+  "type": "object",
+  "required": ["id", "question", "answerable", "difficulty", "required_citations"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique item identifier, e.g. 'easy-001'"
+    },
+    "question": {
+      "type": "string",
+      "description": "The question to answer or abstain on"
+    },
+    "answerable": {
+      "type": "boolean",
+      "description": "True if the question is answerable from the corpus; false if unanswerable (should abstain)"
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": ["easy", "medium", "hard"],
+      "description": "Difficulty tier for stratification (target distribution ~20/50/30)"
+    },
+    "gold_answer": {
+      "type": ["string", "null"],
+      "description": "Canonical gold answer (null for unanswerable items)"
+    },
+    "acceptable_answers": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "List of acceptable answer variants; gold_answer must be in this set when answerable"
+    },
+    "required_citations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9_-]+#[a-zA-Z0-9_.-]+$"
+      },
+      "description": "List of required citation anchors in doc_id#section format. Must resolve to real corpus documents."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional annotator notes or rejection reasons"
+    }
+  },
+  "additionalProperties": false
+}
