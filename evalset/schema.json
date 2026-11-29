@@ -2,47 +2,82 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://kouka.ai/evalset/schema.json",
   "title": "Kouka Eval Item",
-  "description": "Schema for gold-set and public_dev evaluation items. Week 1 scaffold per Week 2 §2 (inferred from ENGINEERING_HANDOFF.md acceptance criteria).",
+  "description": "Gold-set / public_dev / calibration / private_gold item schema. Binding definition from ENGINEERING_HANDOFF.md §3.2.",
   "type": "object",
-  "required": ["id", "question", "answerable", "difficulty", "required_citations"],
+  "required": [
+    "id",
+    "split",
+    "question",
+    "answerable",
+    "required_citations",
+    "acceptable_citations",
+    "corpus_version"
+  ],
   "properties": {
     "id": {
       "type": "string",
-      "description": "Unique item identifier, e.g. 'easy-001'"
+      "minLength": 1,
+      "description": "Unique item identifier"
+    },
+    "split": {
+      "type": "string",
+      "enum": ["public_dev", "calibration", "private_gold", "regression", "placeholder"],
+      "description": "Which split this item belongs to"
     },
     "question": {
       "type": "string",
-      "description": "The question to answer or abstain on"
+      "minLength": 1
     },
     "answerable": {
-      "type": "boolean",
-      "description": "True if the question is answerable from the corpus; false if unanswerable (should abstain)"
+      "type": "boolean"
     },
     "difficulty": {
-      "type": "string",
-      "enum": ["easy", "medium", "hard"],
-      "description": "Difficulty tier for stratification (target distribution ~20/50/30)"
+      "type": ["string", "null"],
+      "enum": ["easy", "medium", "hard", null],
+      "description": "Required for answerable items; null for unanswerable"
     },
     "gold_answer": {
       "type": ["string", "null"],
-      "description": "Canonical gold answer (null for unanswerable items)"
+      "description": "Canonical answer; null when unanswerable"
     },
-    "acceptable_answers": {
+    "answer_variants": {
       "type": "array",
-      "items": {"type": "string"},
-      "description": "List of acceptable answer variants; gold_answer must be in this set when answerable"
+      "items": { "type": "string" },
+      "description": "Acceptable answer variants (answerable items)"
     },
     "required_citations": {
       "type": "array",
       "items": {
         "type": "string",
-        "pattern": "^[a-zA-Z0-9_-]+#[a-zA-Z0-9_.-]+$"
+        "pattern": "^[A-Za-z0-9_-]+#[A-Za-z0-9._-]+$"
       },
-      "description": "List of required citation anchors in doc_id#section format. Must resolve to real corpus documents."
+      "description": "Must be a subset of acceptable_citations. Empty for unanswerable."
     },
-    "notes": {
+    "acceptable_citations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]+#[A-Za-z0-9._-]+$"
+      }
+    },
+    "unanswerable_type": {
+      "type": ["string", "null"],
+      "description": "Required when answerable=false; describes why the question is unanswerable"
+    },
+    "author": { "type": ["string", "null"] },
+    "reviewer": { "type": ["string", "null"] },
+    "drafted_by": {
+      "type": ["string", "null"],
+      "description": "human or model id (LLM-assisted drafting must be disclosed)"
+    },
+    "corpus_version": {
       "type": "string",
-      "description": "Optional annotator notes or rejection reasons"
+      "description": "e.g. 2026-W2"
+    },
+    "placeholder": {
+      "type": "boolean",
+      "default": false,
+      "description": "True for Week-1 smoke items; excluded from all real splits"
     }
   },
   "additionalProperties": false

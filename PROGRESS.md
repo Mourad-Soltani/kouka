@@ -3,27 +3,25 @@
 ## Current status
 - **Date**: 2026-11-29
 - **Sprint**: 0
-- **Week / Day**: Week 1, Day 3 (schema + metric stubs + validation template)
-- **Gate status**: Week 1 gate not yet met (smoke test end-to-end still placeholder). Do not advance to Week 2 until Day 4–5 smoke path is working.
+- **Week / Day**: Week 1 (scaffold + schema alignment to v2)
+- **Gate status**: Smoke path executable. Week 1 gate (corpus frozen + experts contracted + schema validates) still open for founder actions.
 
-## This run (2026-11-29)
-- Cloned existing private repo (initial scaffold already present: ENGINEERING_HANDOFF.md, minimal runner, base adapter, pyproject, .gitignore, Makefile).
-- Created `evalset/schema.json` (JSON Schema for eval items; fields inferred from Week 2 acceptance criteria in ENGINEERING_HANDOFF.md because full Week 2 Guide is referenced but not embedded).
-- Created metric stub modules under `harness/metrics/` with docstrings describing citation precision/recall, abstention TPR, faithfulness, FactScore, cost, and latency (exact verbatim match to future METHODOLOGY.md still pending).
-- Created `evalset/VALIDATION.md` template with agreement table and rejection log placeholders matching Week 2 quality gates.
-- Ambiguity flagged: exact schema field list and metric formula text live in companion "Week 2 Guide" / METHODOLOGY.md which are not yet in-repo. Schema is a minimal valid starting point; will be refined if/when the guide is added.
+## This run (enhance / optimise)
+- Aligned `evalset/schema.json` to ENGINEERING_HANDOFF.md §3.2 (full field set, citation pattern, split enum, drafted_by, etc.).
+- Expanded `ModelResponse` and adapter interface to the v2 envelope (tokens, latency, cost, raw_sha256, parse_status, retries).
+- Hardened `harness/runner.py` smoke path: loads placeholder/sample items, writes structured scores.json, refuses `--mode=final` without seal.
+- Added `harness/metrics/correctness.py` and updated citation / abstention stubs to match the seven metrics in §3.4.
+- Added unit tests (`tests/test_schema.py`, `tests/test_runner_smoke.py`).
+- Tightened `.gitignore` for dual-repo (public vs kouka-private) model.
+- Makefile targets: setup / smoke / test / lint.
 
-## Next steps (next run)
-1. Day 4–5: Implement `harness/adapters/openai_gpt5.py` (schema-valid ModelResponse).
-2. Author 3 placeholder items in `evalset/public_dev.jsonl` (1 easy, 1 medium, 1 hard).
-3. Extend minimal `harness/runner.py` so `python -m harness.runner --evalset=public_dev --models=gpt5 --condition=c1` loads items, calls adapter, and writes real `baselines/results/gpt5/scores.json`.
-4. Confirm Week 1 gate: one question flows end-to-end.
-5. Then update PROGRESS.md and only then consider Week 2.
+## Next steps
+1. Record ADRs for open decisions D1–D6 (founder).
+2. Implement real openai / anthropic adapters behind the ModelAdapter interface (still smoke-only).
+3. Corpus acquisition + freeze (1.6–1.8) — founder + counsel.
+4. Expert contracts (1.14).
+5. Only after Week 1 gate: start Weeks 2–3 gold set.
 
-## Blockers / risks
-- None blocking Day 3.
-- Risk (from handoff): do not build full runner or all adapters before smoke test.
-- Private paths remain gitignored (no private_gold, calibration, prompts, config.yaml, corpus committed).
-
-## Open issues
-- Exact metric definitions and full schema still need alignment with METHODOLOGY.md / Week 2 Guide once available.
+## Blockers
+- Corpus licensing and expert contracts are founder-owned.
+- No private data has been committed to the public repo.

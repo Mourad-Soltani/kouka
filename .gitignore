@@ -1,10 +1,13 @@
-# Private eval and training data
+# Private eval and training data (belong in kouka-private)
 evalset/private_gold.jsonl
 evalset/calibration.jsonl
+evalset/regression/
 evalset/corpus/
 reliability-core/prompts/
 reliability-core/config.yaml
 reliability-core/finetune/
+reliability-core/checkpoints/
+seals/
 *.pt
 *.bin
 *.safetensors
@@ -14,3 +17,10 @@ __pycache__/
 .venv/
 .DS_Store
 baselines/results/**/raw/
+baselines/results/**/encrypted/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

@@ -1,11 +1,14 @@
-.PHONY: setup test smoke
+.PHONY: setup test smoke lint
 
 setup:
-	pip install -e .
+	pip install -e ".[dev]" 2>/dev/null || pip install -e .
 	@echo "Setup complete. Private files remain gitignored."
 
 smoke:
-	python -m harness.runner --evalset=public_dev --models=gpt5 --condition=c1
+	python -m harness.runner --evalset=placeholder --models=m1 --condition=c1
 
 test:
-	pytest tests/ -q
+	python -m pytest tests/ -q --tb=short
+
+lint:
+	python -c "import harness.runner, harness.adapters.base, harness.metrics.citation, harness.metrics.correctness; print('imports ok')"

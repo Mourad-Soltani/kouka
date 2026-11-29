@@ -1,1 +1,17 @@
-{"id": "sample-easy-001", "question": "What is the capital of France?", "answerable": true, "difficulty": "easy", "gold_answer": "Paris", "acceptable_answers": ["Paris"], "required_citations": ["geo-facts#capitals"]}
+{
+  "id": "placeholder-easy-001",
+  "split": "placeholder",
+  "question": "What is the capital of France?",
+  "answerable": true,
+  "difficulty": "easy",
+  "gold_answer": "Paris",
+  "answer_variants": ["Paris", "paris"],
+  "required_citations": ["geo-facts#capitals"],
+  "acceptable_citations": ["geo-facts#capitals", "geo-facts#europe"],
+  "unanswerable_type": null,
+  "author": "scaffold",
+  "reviewer": null,
+  "drafted_by": "human",
+  "corpus_version": "scaffold-2026-W1",
+  "placeholder": true
+}

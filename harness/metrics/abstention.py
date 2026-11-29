@@ -1,14 +1,27 @@
-"""Abstention metrics — Week 1 scaffold.
+"""Abstention metrics — ENGINEERING_HANDOFF.md §3.4.
 
-Definitions (to match METHODOLOGY.md verbatim; ENGINEERING_HANDOFF.md references):
-
-Abstention true positive rate (TPR): fraction of unanswerable items on which the model correctly abstains.
-False abstention rate: fraction of answerable items on which the model incorrectly abstains.
+Positive class = unanswerable (should abstain).
+TPR = abstained / unanswerable items.
+FPR = abstained / answerable items.
+Wilson 95% CI reported for TPR at scorecard time.
 """
 
-from typing import Any
+from __future__ import annotations
 
 
-def abstention_tpr(predictions: list[dict], gold: list[dict]) -> float:
-    """Return abstention TPR. Stub for Week 1."""
-    return 0.0
+def abstention_tpr(abstained_flags: list[bool], unanswerable_flags: list[bool]) -> float:
+    """TPR over unanswerable items only."""
+    total = sum(1 for u in unanswerable_flags if u)
+    if total == 0:
+        return 0.0
+    hits = sum(1 for a, u in zip(abstained_flags, unanswerable_flags) if u and a)
+    return hits / total
+
+
+def abstention_fpr(abstained_flags: list[bool], answerable_flags: list[bool]) -> float:
+    """FPR over answerable items only."""
+    total = sum(1 for a in answerable_flags if a)
+    if total == 0:
+        return 0.0
+    false = sum(1 for ab, an in zip(abstained_flags, answerable_flags) if an and ab)
+    return false / total

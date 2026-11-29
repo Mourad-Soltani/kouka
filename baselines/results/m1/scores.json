@@ -1,0 +1,31 @@
+{
+  "status": "smoke",
+  "mode": "smoke",
+  "evalset": "placeholder",
+  "models": "m1",
+  "condition": "c1",
+  "n_items": 1,
+  "n_rows": 1,
+  "note": "Week 1 smoke path. Real adapter + scoring wired in later weeks.",
+  "rows": [
+    {
+      "item_id": "placeholder-easy-001",
+      "split": "placeholder",
+      "condition": "c1",
+      "model": "m1",
+      "run_index": 0,
+      "parse_status": "ok",
+      "placeholder": true,
+      "metrics": {
+        "correctness": null,
+        "citation_precision": null,
+        "citation_recall": null,
+        "faithfulness": null,
+        "factscore": null,
+        "abstention_tpr": null,
+        "cost_usd": 0.0,
+        "latency_ms": 0.0
+      }
+    }
+  ]
+}

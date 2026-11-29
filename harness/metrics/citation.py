@@ -1,20 +1,31 @@
-"""Citation metrics — Week 1 scaffold.
+"""Citation metrics — ENGINEERING_HANDOFF.md §3.4.
 
-Definitions (to match METHODOLOGY.md verbatim once written; see ENGINEERING_HANDOFF.md Week 3 §2):
-
-Citation precision: fraction of model-cited spans that are correct supporting evidence.
-Citation recall: fraction of required_citations that are covered by the model output.
-Mapping: alignment between model citations and gold required_citations.
+precision = correct cited source_ids / all cited source_ids
+  (correct = in acceptable_citations)
+recall    = required_citations cited / required_citations
+Programmatic. Claim-to-source mapping is judge-scored and secondary.
 """
 
-from typing import Any
+from __future__ import annotations
 
 
-def citation_precision(model_citations: list[str], gold_required: list[str], corpus: Any = None) -> float:
-    """Return citation precision (0.0–1.0). Stub for Week 1."""
-    return 0.0
+def citation_precision(
+    model_citations: list[str],
+    acceptable_citations: list[str],
+) -> float:
+    if not model_citations:
+        return 0.0
+    acceptable = set(acceptable_citations)
+    correct = sum(1 for c in model_citations if c in acceptable)
+    return correct / len(model_citations)
 
 
-def citation_recall(model_citations: list[str], gold_required: list[str]) -> float:
-    """Return citation recall (0.0–1.0). Stub for Week 1."""
-    return 0.0
+def citation_recall(
+    model_citations: list[str],
+    required_citations: list[str],
+) -> float:
+    if not required_citations:
+        return 1.0  # nothing required
+    cited = set(model_citations)
+    hit = sum(1 for r in required_citations if r in cited)
+    return hit / len(required_citations)
