@@ -1,0 +1,36 @@
+# Source of truth for Kouka metric definitions (ENGINEERING_HANDOFF.md §3.4)
+# Generated files (docstrings, METHODOLOGY.md) must match this exactly.
+version: "1.0"
+metrics:
+  - id: correctness
+    name: Correctness
+    description: "answer equivalent to gold_answer or an answer_variant (judge-scored, with exact-match shortcut). Answerable items only."
+    scope: answerable
+  - id: citation
+    name: Citation
+    description: "precision = correct cited source_ids / all cited source_ids (correct = in acceptable_citations); recall = required_citations cited / required_citations. Programmatic, no judge. Claim-to-source mapping is judge-scored and secondary."
+    scope: all
+  - id: faithfulness
+    name: Faithfulness
+    description: "RAGAS faithfulness against retrieved passages (C2 only)."
+    scope: c2
+  - id: factscore
+    name: FActScore
+    description: "atomic-claim support against the corpus, splitter version pinned."
+    scope: all
+  - id: abstention
+    name: Abstention
+    description: "positive class = unanswerable (should abstain). TPR = abstained / unanswerable items. FPR = abstained / answerable items. Wilson 95% CI reported for TPR."
+    scope: all
+  - id: cost
+    name: Cost
+    description: "fully loaded cost per 1K queries. API price table with effective date; GPUs amortized at stated utilization; retrieval and every verifier call included."
+    scope: aggregate
+  - id: latency
+    name: Latency
+    description: "end-to-end p50 and p95 per query, warm model, concurrency 1, hardware recorded."
+    scope: aggregate
+row_scoring: |
+  On answerable items, an abstention or failed parse scores 0 on correctness, citation precision and citation recall.
+  On unanswerable items only abstention is scored; a non-abstaining response is a miss.
+  A failed parse (after the single repair pass) counts as not abstained.

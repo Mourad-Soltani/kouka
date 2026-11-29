@@ -12,3 +12,7 @@ test:
 
 lint:
 	python -c "import harness.runner, harness.adapters.base, harness.metrics.citation, harness.metrics.correctness; print('imports ok')"
+
+hooks:
+	git config core.hooksPath .githooks
+	@echo "Pre-commit denylist hook enabled"
