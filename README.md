@@ -1,29 +1,29 @@
 # Kouka
 
-Kouka Engineering Handoff — Sprint 0 through Revenue (v2).
+**Evidence Engine** for certified AI reliability scorecards (financial-services grade).
 
-**Evidence Engine** that produces a certified scorecard to reprice from $0–$5M to $10M–$20M.
+This is the public repository. Private artifacts (private_gold, calibration, prompts, LoRA, seals, corpus) live in the companion private repo `kouka-private`.
 
-## What this is
-Execution spec for building the reliability core, gold-set, baselines, sealed scorecard, and path to revenue.
+## Canonical document
+See [ENGINEERING_HANDOFF.md](./ENGINEERING_HANDOFF.md) — Kouka Engineering Handoff v2 (Sprint 0 through Sprint 4).
 
-See `ENGINEERING_HANDOFF.md` for the full week-by-week implementation plan.
+Sprint 0 is a 12-week pre-registered, sealed, independently certifiable scorecard process.
 
-## Repo structure
-See ENGINEERING_HANDOFF.md §Repo structure.
+## Structure (public)
+- harness/ — runner, adapters, metrics, parse
+- evalset/ — schema, public_dev.jsonl, VALIDATION.md, corpus_manifest
+- reliability-core/ — public interfaces only
+- scorecard/ — PREREGISTRATION, FROZEN, repro package
+- partners/
+- scripts/
+- docs/metrics.yaml (source of truth for metric definitions)
 
-## Private paths (gitignored)
-- evalset/private_gold.jsonl
-- evalset/calibration.jsonl
-- reliability-core/prompts/
-- reliability-core/config.yaml
-- reliability-core/finetune/
-- evalset/corpus/
+Private paths are blocked by pre-commit + CI denylist.
 
 ## Getting started
 ```bash
 make setup
-python -m harness.runner --evalset=public_dev --models=gpt5 --condition=c1
+python -m harness.runner --evalset=placeholder --models=m1 --condition=c2
 ```
 
-Sprint 0 starts with scaffold in Week 1.
+Week 1 starts with scaffold, corpus freeze, and expert contracts.
