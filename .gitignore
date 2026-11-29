@@ -1,0 +1,16 @@
+# Private eval and training data
+evalset/private_gold.jsonl
+evalset/calibration.jsonl
+evalset/corpus/
+reliability-core/prompts/
+reliability-core/config.yaml
+reliability-core/finetune/
+*.pt
+*.bin
+*.safetensors
+__pycache__/
+*.pyc
+.env
+.venv/
+.DS_Store
+baselines/results/**/raw/
