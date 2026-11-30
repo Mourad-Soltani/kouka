@@ -23,7 +23,7 @@ Private paths are blocked by pre-commit + CI denylist.
 ## Getting started
 ```bash
 make setup
-python -m harness.runner --evalset=placeholder --models=m1 --condition=c2
+python -m harness.runner --evalset=placeholder --models=m1 --condition=c2  # writes baselines/results/smoke/scores.json
 ```
 
 Week 1 starts with scaffold, corpus freeze, and expert contracts.

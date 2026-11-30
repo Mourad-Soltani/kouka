@@ -1,7 +1,9 @@
 """Minimal harness runner — Week 1 smoke-test path.
 
-Acceptance (Week 1): one question flows end-to-end through
-load → adapter → scoring → scores.json.
+Acceptance (Week 1 / 1.12):
+  python -m harness.runner --evalset=placeholder --models=m1 --condition=c2
+  writes baselines/results/smoke/scores.json
+
 Extended to the full matrix in later weeks.
 """
 from __future__ import annotations
@@ -11,6 +13,8 @@ import json
 import sys
 from pathlib import Path
 from typing import Any
+
+from harness.adapters.openai_adapter import OpenAIAdapter
 
 
 def load_items(evalset: str) -> list[dict[str, Any]]:
@@ -45,6 +49,7 @@ def main() -> int:
     parser.add_argument("--mode", default="smoke", choices=["smoke", "baseline", "final"])
     parser.add_argument("--freeze-tag", default=None)
     parser.add_argument("--seal", default=None, help="Path to SEAL_MANIFEST.json (final mode)")
+    parser.add_argument("--stub", action="store_true", help="Force stub adapter (default for placeholder)")
     args = parser.parse_args()
 
     if args.mode == "final" and not args.seal:
@@ -61,12 +66,23 @@ def main() -> int:
         f"models={args.models} condition={args.condition} items={len(items)}"
     )
 
-    # Smoke path: do not call real providers yet. Produce a schema-shaped scores file.
-    out_dir = Path("baselines/results") / args.models
+    # Adapter: stub for smoke / placeholder so 1.12 acceptance can be demonstrated offline
+    use_stub = args.stub or args.evalset == "placeholder" or args.mode == "smoke"
+    adapter = OpenAIAdapter(model="gpt-4o-mini", stub=use_stub)
+
+    # Output path: 1.12 specifies baselines/results/smoke/scores.json for the placeholder run
+    if args.evalset == "placeholder" or args.mode == "smoke":
+        out_dir = Path("baselines/results/smoke")
+    else:
+        out_dir = Path("baselines/results") / args.models
     out_dir.mkdir(parents=True, exist_ok=True)
 
     rows = []
     for item in items:
+        passages = []  # stub corpus for Week 1
+        if args.condition == "c2":
+            passages = ["geo-facts#capitals: Paris is the capital of France. Berlin is the capital of Germany."]
+        resp = adapter.generate(item.get("question", ""), passages)
         rows.append(
             {
                 "item_id": item.get("id"),
@@ -74,8 +90,14 @@ def main() -> int:
                 "condition": args.condition,
                 "model": args.models,
                 "run_index": 0,
-                "parse_status": "ok",
+                "parse_status": resp.parse_status,
                 "placeholder": item.get("placeholder", False),
+                "answer_text": resp.text,
+                "raw_sha256": resp.raw_sha256,
+                "tokens_in": resp.tokens_in,
+                "tokens_out": resp.tokens_out,
+                "latency_ms": resp.latency_ms,
+                "cost_usd": resp.cost_usd,
                 "metrics": {
                     "correctness": None,
                     "citation_precision": None,
@@ -83,8 +105,8 @@ def main() -> int:
                     "faithfulness": None,
                     "factscore": None,
                     "abstention_tpr": None,
-                    "cost_usd": 0.0,
-                    "latency_ms": 0.0,
+                    "cost_usd": resp.cost_usd or 0.0,
+                    "latency_ms": resp.latency_ms or 0.0,
                 },
             }
         )
@@ -97,7 +119,8 @@ def main() -> int:
         "condition": args.condition,
         "n_items": len(items),
         "n_rows": len(rows),
-        "note": "Week 1 smoke path. Real adapter + scoring wired in later weeks.",
+        "adapter": "openai-stub" if use_stub else "openai",
+        "note": "Week 1 smoke path (1.12). Stub adapter used for offline acceptance. Real scoring in later weeks.",
         "rows": rows,
     }
     out_path = out_dir / "scores.json"
