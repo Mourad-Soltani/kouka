@@ -1,8 +1,16 @@
-.PHONY: setup test smoke lint
+.PHONY: setup test smoke lint hooks setup-eval setup-train
 
 setup:
 	pip install -e ".[dev]" 2>/dev/null || pip install -e .
 	@echo "Setup complete. Private files remain gitignored."
+
+setup-eval:
+	uv pip install -r requirements-eval.lock
+	@echo "env-eval installed from lockfile"
+
+setup-train:
+	uv pip install -r requirements-train.lock
+	@echo "env-train installed from lockfile"
 
 smoke:
 	python -m harness.runner --evalset=placeholder --models=m1 --condition=c1

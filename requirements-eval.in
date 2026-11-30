@@ -1,0 +1,12 @@
+# env-eval: harness, metrics, providers, retrieval (no vllm)
+pydantic>=2.0
+ragas
+factscore
+openai
+anthropic
+scipy
+pytest
+rank_bm25
+sentence-transformers
+pyyaml
+httpx

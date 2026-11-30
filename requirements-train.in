@@ -1,0 +1,7 @@
+# env-train: vllm, transformers, peft, retrieval
+vllm
+transformers
+peft
+rank_bm25
+sentence-transformers
+pyyaml
