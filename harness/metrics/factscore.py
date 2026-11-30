@@ -1,9 +1,7 @@
-"""FactScore metrics — Week 1 scaffold.
+"""FActScore metric — ENGINEERING_HANDOFF.md §3.4.
 
-Definitions: atomic fact precision against source (FactScore-style).
-See ENGINEERING_HANDOFF.md Week 3 metric definitions.
+atomic-claim support against the corpus, splitter version pinned.
 """
-
 def factscore(answer: str, sources: list[str]) -> float:
     """Return FactScore. Stub for Week 1."""
     return 0.0

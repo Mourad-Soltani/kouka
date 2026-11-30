@@ -1,8 +1,7 @@
-"""Latency metrics — Week 1 scaffold.
+"""Latency metric — ENGINEERING_HANDOFF.md §3.4.
 
-Reports p50 / p95 latency with hardware accounting.
+end-to-end p50 and p95 per query, warm model, concurrency 1, hardware recorded.
 """
-
 def latency_p95(latencies: list[float]) -> float:
     """Return p95 latency in seconds. Stub for Week 1."""
     if not latencies:

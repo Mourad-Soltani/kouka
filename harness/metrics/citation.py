@@ -1,11 +1,7 @@
-"""Citation metrics — ENGINEERING_HANDOFF.md §3.4.
+"""Citation metric — ENGINEERING_HANDOFF.md §3.4.
 
-precision = correct cited source_ids / all cited source_ids
-  (correct = in acceptable_citations)
-recall    = required_citations cited / required_citations
-Programmatic. Claim-to-source mapping is judge-scored and secondary.
+precision = correct cited source_ids / all cited source_ids (correct = in acceptable_citations); recall = required_citations cited / required_citations. Programmatic, no judge. Claim-to-source mapping is judge-scored and secondary.
 """
-
 from __future__ import annotations
 
 

@@ -1,11 +1,7 @@
-"""Abstention metrics — ENGINEERING_HANDOFF.md §3.4.
+"""Abstention metric — ENGINEERING_HANDOFF.md §3.4.
 
-Positive class = unanswerable (should abstain).
-TPR = abstained / unanswerable items.
-FPR = abstained / answerable items.
-Wilson 95% CI reported for TPR at scorecard time.
+positive class = unanswerable (should abstain). TPR = abstained / unanswerable items. FPR = abstained / answerable items. Wilson 95% CI reported for TPR.
 """
-
 from __future__ import annotations
 
 

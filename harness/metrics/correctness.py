@@ -1,10 +1,7 @@
 """Correctness metric — ENGINEERING_HANDOFF.md §3.4.
 
-Answer equivalent to gold_answer or an answer_variant (judge-scored,
-with exact-match shortcut). Answerable items only.
-On abstention or failed parse → 0.
+answer equivalent to gold_answer or an answer_variant (judge-scored, with exact-match shortcut). Answerable items only.
 """
-
 from __future__ import annotations
 
 
