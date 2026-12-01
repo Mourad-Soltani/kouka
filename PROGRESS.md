@@ -4,13 +4,12 @@
 - **Date**: 2026-12-01 (evening run)
 - **Sprint**: 0
 - **Week / Day**: Week 1 engineer-owned items complete; founder-owned (1.6, 1.14) open. Working tree clean.
-- **Gate status**: Smoke path executable. Schema validates. ADRs recorded (D1/D3/D4/D6). Lockfiles + Makefile. Validation script with rule-code histograms. Expert contracts checklist and corpus freeze plan documented. Public repo is public. Private ingestion skeleton enhanced (SHA-256 + basic manifest). Week 1 gate still open: corpus-frozen tag + expert contracts remain founder-owned.
+- **Gate status**: Smoke path executable. Schema validates. ADRs recorded (D1/D3/D4/D6). Lockfiles + Makefile. Validation script with rule-code histograms. Expert contracts checklist and corpus freeze plan documented. Public repo is public. Private ingestion skeleton enhanced (SHA-256 + stratified stub + anchor_map). Week 1 gate still open: corpus-frozen tag + expert contracts remain founder-owned.
 
 ## This run (2026-12-01 evening)
-- Confirmed unit tests pass (5/5 after deps).
-- Enhanced private `scripts/ingest_corpus.py` to compute deterministic SHA-256 and emit provisional `corpus_manifest.json`.
-- Added PROGRESS.md to kouka-private.
-- Updated this PROGRESS.md with clear next-day instructions.
+- Confirmed unit tests path and denylist/CI clean.
+- Enhanced private `scripts/ingest_corpus.py` with provisional stratified doc_role draw and stub anchor_map.json.
+- Updated both PROGRESS.md files with clear next-day instructions.
 - All private paths remain denylisted from public repo. No private data committed here.
 
 ## Next steps (next run — morning or after founder action)
