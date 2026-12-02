@@ -22,3 +22,13 @@ Post-certification embarrassment pattern: auditor re-runs with a drifted retriev
 - `harness/runner.py`: if `--seal` is provided and the manifest contains `retriever_config_sha256`, compare to SHA-256 of `docs/retriever_config.yaml` and exit 2 on mismatch.
 - Tests: `tests/test_adr006_seal.py`.
 - Value of `config_sha256` in the yaml remains null until freeze; seals that omit the key skip the check (Week 1 smoke).
+
+
+## Exit codes (runner)
+| Code | Meaning |
+| --- | --- |
+| 0 | Success |
+| 1 | Generic failure (no items, load error) |
+| 2 | **ADR-006 / seal failure** — seal missing when required, or `retriever_config_sha256` in the seal does not match SHA-256 of `docs/retriever_config.yaml` |
+
+**If exit 2:** run `python -c "from harness.runner import verify_retriever_seal; import json; print(verify_retriever_seal(json.load(open('SEAL_MANIFEST.json'))))"`. If the config change is legitimate, re-hash `docs/retriever_config.yaml`, update the seal, and record the change in `scorecard/FROZEN.md` (or RUN_RECORD) before any sealed run. Do not silence exit 2.

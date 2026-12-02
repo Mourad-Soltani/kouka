@@ -25,3 +25,17 @@ Placeholder line: "weighted pipeline ≥ $6M–$10M requires ~20+ partners at �
 
 ## Next
 Founder closes #4 → Week 2 gold-set validation (IDs/codes only) + retriever freeze path.
+
+## Gate triage (2026-12-02)
+
+| Item | Actually blocks | Target |
+| --- | --- | --- |
+| 1.6 corpus freeze | Week 2 Day 1 | Monday blocker |
+| 1.14a first expert | Week 2 Day 1 | Monday blocker |
+| 1.14b second expert | inter-annotator | Week 2 Thursday |
+| 1.15 PLAN.md binding | first baseline | Week 2 Friday (hard Week 3 Day 1) |
+| 1.16 ZDR | C2 vs incumbents | Week 2 Friday **or E6 fallback** |
+
+**E6:** If OpenAI/Anthropic ZDR is not signed by Week 2 Friday, trigger the PREREGISTRATION ZDR fallback block (C2 headline = Kouka vs S; incumbents diagnostic only). Do not wait on enterprise sales cycles.
+
+**Week 2 engineer rule:** gate closed Friday → gold-set support, defer runner refactor; gate slips → runner refactor.
