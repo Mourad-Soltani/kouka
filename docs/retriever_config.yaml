@@ -1,0 +1,11 @@
+# Retriever config — pin contract (ADR-006)
+# Value of config_sha256 is filled when the retriever is frozen (Week 4 Day 1).
+# Until then this file documents the schema only; no sealed run may use it.
+
+version: 0.1-stub
+backend: hybrid  # bm25 + dense; weights per ENGINEERING_HANDOFF §3 (BM25 0.4 / dense 0.6)
+top_k: 8
+bm25_weight: 0.4
+dense_weight: 0.6
+config_sha256: null  # set at freeze; seal and runner verify
+notes: "Placeholder. Do not treat as frozen. See ADR-006."
