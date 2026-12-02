@@ -1,12 +1,18 @@
-# PREREGISTRATION (template — Week 3)
+# PREREGISTRATION (template — to be locked Week 4)
 
-**Status**: TEMPLATE. Must be completed and signed before any baseline call.
+**Status**: TEMPLATE. Must be completed (prompt hashes, judge, predictions) and externally timestamped before any baseline call.
 
-## Conditions
-- C1 (closed-book)
-- C2 (retrieval, headline)
-- S (strong baseline — retrieval-augmented incumbent)
-- Ablation ladder A0–A3 (to be filled)
+Source of truth for definitions: ENGINEERING_HANDOFF.md §3 (binding) and docs/metrics.yaml.
+
+## Conditions, models and configs
+- **C1 (closed-book):** question only, no passages. Scored on correctness, FActScore, abstention, cost, latency. Citation and faithfulness are N/A.
+- **C2 (retrieval, headline):** question plus top-8 passages from the frozen retriever. All metrics apply.
+- **S (strong baseline):** a frontier model with the same frozen retriever and the same generate, verify, decide, abstain loop as Kouka. The model is its own generator and verifier. Prompts tuned within the equal budget (3 cycles, 2 changes per cycle, on public_dev). Its own tau is calibrated on the calibration split by the same procedure.
+- **M1, M2:** the strongest OpenAI and Anthropic models available at pre-registration, pinned to dated snapshots (never aliases). If a stronger model ships before the seal, record it as a limitation and run it as an extra comparator, aggregate-only.
+- **Q0:** Qwen 3 32B base at a pinned revision. Re-confirm it is still the best open base, and re-check its license, at Week 4 Day 1.
+- **Ablation ladder (same retrieval throughout):** A0 = Q0 + C2; A1 = A0 + LoRA; A2 = A1 + verifier loop; A3 = A2 + abstention (this is Kouka v1).
+
+Configs on public_dev baselines (8): M1-C1, M1-C2, M1-S, M2-C1, M2-C2, M2-S, Q0-C1, A0. Configs on the sealed private_gold run (11): those 8 plus A1, A2, A3.
 
 ## Prompt hashes
 - Kouka generate: TBD
@@ -16,17 +22,32 @@
 - Judges: TBD
 
 ## Sampling policy
-- Runs per item: 4 (run 0 temperature 0 where supported; runs 1–3 temperature 0.7 or provider equivalent)
-- Seeds: recorded in RUN_RECORD.md
-- Reasoning models: verify temperature support at Week 4 Day 1; fix effort / use distinct seeds if unsupported
+- Runs per item: 4. Run 0 is the deterministic configuration (temperature 0 where supported). Runs 1-3 use temperature 0.7 or the provider equivalent.
+- Some reasoning models do not accept a temperature: verify per snapshot at Week 4 Day 1, and where unsupported fix reasoning effort and use distinct seeds if supported. The 4-run structure is unchanged; the actual controls go in RUN_RECORD.md.
+- Headline score per item = mean over its 4 runs.
+- "One-shot" means one sealed invocation of the full matrix. Transport-level retries (timeouts, 5xx) are allowed with identical parameters, logged, max 3. No retry is allowed after any score has been viewed.
 
 ## Judge model
 - Primary: third-family (outside OpenAI / Anthropic / Qwen) — TBD
-- Second judge (subsample): TBD
+- Second judge (subsample): fourth-family — TBD
 - If third-family unavailable: document and downgrade affected metrics to low-confidence
 
 ## Metric definitions
 Source of truth: `docs/metrics.yaml` (generated into METHODOLOGY.md and harness/metrics/*).
+Seven metrics: correctness, citation, faithfulness, FActScore, abstention, cost, latency. See §3.4 for exact wording and row scoring rules.
+
+## Statistical analysis plan
+- Per-item scores are averaged over 4 runs, then a paired bootstrap over items (10,000 resamples, fixed seed, stratified by difficulty and answerability) gives a 95% CI on the difference Kouka(A3, C2) minus comparator.
+- Primary hypotheses: H1 citation precision vs M1-C2; H2 citation precision vs M2-C2; H3 abstention vs M1-C2; H4 abstention vs M2-C2. Holm-Bonferroni across H1-H4 at family alpha 0.05, using one-sided bootstrap p-values.
+- A hypothesis passes only if its improvement is significant after Holm and both guards hold: (a) for abstention, the upper bound of the FPR difference is at most +0.05 (always abstaining must not win); (b) correctness non-inferiority: lower bound of the correctness difference is at least -0.05. Margins are D2 defaults (1.5x cost, +0.05 FPR, -0.05 correctness).
+- Secondary H5-H8: the same four tests against M1-S and M2-S. Reported, not gating.
+- Cost: comparable means Kouka cost per 1K queries / comparator cost per 1K queries is at most 1.5. Latency ratio reported, not gating.
+- With 60 unanswerable items, abstention TPR carries roughly ±10 points of uncertainty at 95%. Always report it that way.
+
+## Go/No-Go rule (pre-registered)
+- **GO:** H1-H4 all pass, cost ratio at most 1.5 against both M1 and M2, and all integrity checks pass (seal verified, row completeness 100% with every missing row logged, training-isolation overlap = 0, no unlogged deviation from pre-registration).
+- **REVIEW:** exactly one of H1-H4 fails, or cost ratio in (1.5, 2.0]. Founder decision recorded in GO_NO_GO.md. No audit fee and no investor release until recorded.
+- **NO-GO:** two or more of H1-H4 fail, or cost ratio above 2.0, or any integrity check fails. Stop or pivot. Do not raise on the artifact.
 
 ## Predictions P1–P4
 (Founder + lead co-write; founder review by Wednesday of Week 2)
