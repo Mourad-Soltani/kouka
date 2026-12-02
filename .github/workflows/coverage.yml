@@ -15,9 +15,9 @@ jobs:
         run: |
           pip install -e ".[dev]" 2>/dev/null || pip install -e .
           pip install pytest pytest-cov
-      - name: Coverage ratchet (≥53%, no regression from measured baseline)
+      # Standard #1 target is 80% on harness/ and reliability-core/.
+      # reliability-core currently holds public interface stubs only (no executable LOC yet),
+      # so the measured ratchet applies to harness/. Raise fail-under only when measured coverage rises.
+      - name: Coverage ratchet (≥56%, no regression from measured baseline)
         run: |
-          # Standing standard #1 target is 80%. Until in-process runner tests land,
-          # CI fails if coverage falls below the measured baseline (ratchet).
-          # Raise this number only when measured coverage has actually increased.
           python -m pytest tests/ -q --tb=short --cov=harness --cov-fail-under=56 --cov-report=term-missing
