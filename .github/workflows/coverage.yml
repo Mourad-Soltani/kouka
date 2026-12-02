@@ -1,0 +1,20 @@
+name: coverage
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          pip install -e ".[dev]" 2>/dev/null || pip install -e .
+          pip install pytest pytest-cov
+      - name: Coverage gate (≥80% on harness)
+        run: |
+          python -m pytest tests/ -q --tb=short --cov=harness --cov-fail-under=80 --cov-report=term-missing

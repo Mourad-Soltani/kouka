@@ -13,10 +13,10 @@ setup-train:
 	@echo "env-train installed from lockfile"
 
 smoke:
-	python -m harness.runner --evalset=placeholder --models=m1 --condition=c1
+	python -m harness.runner --mode=smoke --models=all --condition=all
 
 test:
-	python -m pytest tests/ -q --tb=short
+	python -m pytest tests/ -q --tb=short --cov=harness --cov-fail-under=80
 
 lint:
 	python -c "import harness.runner, harness.adapters.base, harness.metrics.citation, harness.metrics.correctness; print('imports ok')"
