@@ -20,4 +20,4 @@ jobs:
           # Standing standard #1 target is 80%. Until in-process runner tests land,
           # CI fails if coverage falls below the measured baseline (ratchet).
           # Raise this number only when measured coverage has actually increased.
-          python -m pytest tests/ -q --tb=short --cov=harness --cov-fail-under=53 --cov-report=term-missing
+          python -m pytest tests/ -q --tb=short --cov=harness --cov-fail-under=56 --cov-report=term-missing

@@ -18,6 +18,21 @@ from typing import Any
 from harness.adapters.anthropic_adapter import AnthropicAdapter
 from harness.adapters.openai_adapter import OpenAIAdapter
 
+def verify_retriever_seal(seal: dict[str, Any], config_path: Path = Path("docs/retriever_config.yaml")) -> tuple[bool, str]:
+    """ADR-006: return (ok, message). Pure — unit-testable without subprocess."""
+    import hashlib
+    sealed_hash = seal.get("retriever_config_sha256")
+    if not sealed_hash:
+        return True, "no retriever_config_sha256 in seal; skip"
+    if not config_path.exists():
+        return False, "ADR-006: seal requires docs/retriever_config.yaml"
+    live = hashlib.sha256(config_path.read_bytes()).hexdigest()
+    if live != sealed_hash:
+        return False, f"ADR-006 refuse: live={live} != sealed={sealed_hash}"
+    return True, f"ADR-006 ok: retriever_config_sha256={live}"
+
+
+
 
 def load_items(evalset: str) -> list[dict[str, Any]]:
     """Load items. For smoke we accept placeholder or public_dev."""
@@ -66,22 +81,12 @@ def main() -> int:
             print(f"[kouka] seal not found: {seal_path}", file=sys.stderr)
             return 2
         seal = json.loads(seal_path.read_text())
-        sealed_hash = seal.get("retriever_config_sha256")
-        if sealed_hash:
-            cfg_path = Path("docs/retriever_config.yaml")
-            if not cfg_path.exists():
-                print("[kouka] ADR-006: seal requires docs/retriever_config.yaml", file=sys.stderr)
-                return 2
-            import hashlib
-            live = hashlib.sha256(cfg_path.read_bytes()).hexdigest()
-            if live != sealed_hash:
-                print(
-                    f"[kouka] ADR-006 refuse: live retriever_config sha256={live} "
-                    f"!= sealed={sealed_hash}",
-                    file=sys.stderr,
-                )
-                return 2
-            print(f"[kouka] ADR-006 ok: retriever_config_sha256={live}")
+        ok, msg = verify_retriever_seal(seal)
+        if not ok:
+            print(f"[kouka] {msg}", file=sys.stderr)
+            return 2
+        if "ok" in msg:
+            print(f"[kouka] {msg}")
 
     items = load_items(args.evalset)
     if not items:
