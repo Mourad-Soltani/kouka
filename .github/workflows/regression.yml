@@ -1,0 +1,20 @@
+name: regression-gate
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regression split check
+        run: |
+          if [ -f evalset/regression.jsonl ] && [ -s evalset/regression.jsonl ]; then
+            echo "Regression split present — full gate not yet implemented (Week 2+)"
+            # Future: python -m harness.runner --evalset=regression --mode=ci
+            exit 0
+          else
+            echo "regression split empty — Week 2 deliverable"
+            exit 0
+          fi

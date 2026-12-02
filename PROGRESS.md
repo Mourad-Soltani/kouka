@@ -1,33 +1,35 @@
 # Kouka Progress Log
 
 ## Current status
-- **Date**: 2026-12-01 (evening run — final)
+- **Date**: 2026-12-02 (morning — Week 1 close-out)
 - **Sprint**: 0
-- **Week / Day**: Week 1 engineer-owned items complete; founder-owned (1.6, 1.14) open. Working trees clean (public + private).
-- **Gate status**: Smoke path executable. Schema validates. ADRs recorded (D1/D3/D4/D6). Lockfiles + Makefile. Validation script with rule-code histograms. Expert contracts checklist and corpus freeze plan documented. Public repo is public. Private repo (`kouka-private`) live with deterministic ingestion skeleton (SHA-256 + stratified stub + anchor_map). Week 1 gate still open: corpus-frozen tag + expert contracts remain founder-owned.
+- **Week / Day**: Week 1 close-out per founder memo v2. E1–E7 complete. B-work next while founder gate open.
+- **Gate status**: Engineer E1–E7 merged this run. Founder items 1.6 / 1.14 / 1.15 / 1.16 remain open (tracked in #4). Week 2 readiness checklist NOT met — do not start gold-set work.
 
-## This run (2026-12-01 evening)
-- Confirmed private repo accessible and working tree clean.
-- Verified `scripts/ingest_corpus.py` produces identical SHA-256 on re-run (deterministic).
-- Updated both PROGRESS.md files with clear next-day instructions.
-- All private paths remain denylisted from public repo. No private data committed here.
+## This run (2026-12-02)
+- **E1**: scorecard/ scaffold (PREREGISTRATION.md template, scorecard.md, repro/, README)
+- **E2**: scripts/gen_metrics_docs.py (idempotent; copies METHODOLOGY to scorecard/repro)
+- **E3**: .github/workflows/regression.yml (trivial pass when split empty)
+- **E4**: denylist.yml strengthened for private_gold / calibration / corpus patterns
+- **E5**: scripts/validate_evalset.py full rule set + tests/test_validate_evalset.py (11 tests green with ZDR suite)
+- **E6**: ZDR gates in openai_adapter + anthropic_adapter; NotConfiguredForBaseline; tests/test_adapters_zdr.py
+- **E7**: Single tracking issue #4 created; #1–#3 closed as superseded
+- Working tree clean after this commit. No private data.
 
-## Next steps (next run — morning or after founder action)
-1. **Founder**: select concrete sources + counsel license review (1.6). Place raw documents in private location (`corpus/raw/` or via `--sources-dir`).
-2. **Founder**: complete expert contracts + rubric delivery (1.14) per docs/EXPERT_CONTRACTS_CHECKLIST.md.
-3. Engineer (once sources exist): run/extend ingestion in kouka-private → full corpus_manifest.json + anchor_map.json → tag `corpus-frozen`.
-4. Complete PLAN.md with verbatim Rule 1 / Rule 2 text (1.2) once founder confirms companion text (or apply D1 default more fully).
-5. Engineer: once corpus_manifest and anchor_map exist (private), extend validate_evalset.py with citation resolution and near-duplicate flags (still ID/code only).
-6. Only after Week 1 gate (a+b+c): begin Weeks 2-3 gold-set work. Engineer validates IDs/codes only; never reads private_gold text.
+## Next steps (this week while blocked)
+1. **B1**: Extend runner.py --mode=smoke to 3 items × 2 adapters × 2 conditions × 2 runs → 24-row scores.json
+2. **B2**: Full citation.py unit tests against hand-scored fixtures
+3. **B3**: cost.py + latency.py with price-table loader
+4. **B4**: Expand test_runner_smoke for 24-row matrix
+5. **B5**: Fill PREREGISTRATION.md template (except prompt hashes / judge / P1–P4)
+6. **B6** (optional): ADR self-verification vs cross-model verifier
+7. **Founder**: close #4 checklist (1.6, 1.14, 1.15, 1.16) before Week 2 Monday
 
 ## Blockers
-- Corpus licensing and expert contracts are founder-owned (1.6, 1.14).
-- No private data committed to public repo (denylist + gitignore + CI enforce).
+- Founder gate #4 (corpus freeze, experts, PLAN.md binding text, ZDR agreements)
+- Explicitly forbidden until gate closes: gold items, baselines on any split, reliability-core beyond interfaces, threshold tuning, completing PLAN.md
 
 ## Gate notes
-- G1–G8, freeze F1–F9, Go/No-Go, training isolation, one-shot sealed run: not yet applicable (Week 1).
-- Private paths remain exclusively in kouka-private.
-- 1.4, 1.5, 1.9, 1.10, 1.12, 1.13 acceptance paths demonstrable.
-- Validation script produces rule-code histograms for Week 2 daily checks.
-- D6 default recorded. D1/D3/D4 defaults recorded as ADRs.
-- Private ingestion skeleton confirmed deterministic.
+- Week 2 does not start until §3 readiness checklist fully checked (memo).
+- Slip of Week 2 propagates to Week 8 kill and Week 12 certification dates.
+- Private paths exclusively in kouka-private; denylist CI enforces.

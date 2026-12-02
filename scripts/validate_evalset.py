@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Validate evalset items against schema and basic integrity rules.
+"""Validate evalset items against schema and integrity rules (IDs/codes only).
 
-Used for daily engineer validation (IDs and codes only — never reads answer text for private_gold).
-Acceptance: reports item count, unique IDs, schema errors, and rule-code distribution (histogram).
+Engineer validation path for Weeks 2–3. Never prints answer text for private items.
+Acceptance (E5): schema, required ⊆ acceptable, citation resolve (when anchor_map present),
+placeholder excluded from real splits, drafting_by populated.
 """
 from __future__ import annotations
 
@@ -17,8 +18,13 @@ except ImportError:
     print("jsonschema required: pip install jsonschema", file=sys.stderr)
     sys.exit(1)
 
-SCHEMA_PATH = Path("evalset/schema.json")
-EVALSET_DIR = Path("evalset")
+ROOT = Path(__file__).resolve().parents[1]
+SCHEMA_PATH = ROOT / "evalset" / "schema.json"
+EVALSET_DIR = ROOT / "evalset"
+ANCHOR_MAP_CANDIDATES = [
+    ROOT / "corpus" / "anchor_map.json",
+    ROOT / "evalset" / "anchor_map.json",
+]
 
 
 def load_schema() -> dict:
@@ -38,15 +44,30 @@ def load_items(path: Path) -> list[dict]:
                 except json.JSONDecodeError as e:
                     print(f"{path}:{i}: JSON error: {e}", file=sys.stderr)
     elif path.suffix == ".json":
-        items.append(json.loads(path.read_text()))
+        data = json.loads(path.read_text())
+        if isinstance(data, list):
+            items.extend(data)
+        else:
+            items.append(data)
     return items
 
 
-def check_rules(item: dict) -> list[str]:
-    """Return list of rule violation codes for this item. Empty list means OK."""
+def load_anchor_map() -> set[str] | None:
+    for p in ANCHOR_MAP_CANDIDATES:
+        if p.exists():
+            data = json.loads(p.read_text())
+            anchors = data.get("anchors") or data
+            if isinstance(anchors, dict):
+                return set(anchors.keys())
+            return set()
+    return None  # no map yet — skip resolve checks
+
+
+def check_rules(item: dict, anchors: set[str] | None) -> list[str]:
     codes = []
-    required = item.get("required_citations", [])
-    acceptable = item.get("acceptable_citations", [])
+    required = item.get("required_citations") or []
+    acceptable = item.get("acceptable_citations") or []
+
     if not set(required).issubset(set(acceptable)):
         codes.append("CITATION_SUBSET")
 
@@ -64,8 +85,23 @@ def check_rules(item: dict) -> list[str]:
         if not item.get("gold_answer"):
             codes.append("ANSWERABLE_MISSING_GOLD")
 
-    if item.get("split") == "placeholder" and not item.get("placeholder"):
+    # drafting_by required for non-placeholder
+    if not item.get("placeholder") and not item.get("drafted_by"):
+        codes.append("MISSING_DRAFTED_BY")
+
+    # placeholder must not appear in real splits
+    split = item.get("split")
+    if item.get("placeholder") and split not in (None, "placeholder", ""):
+        codes.append("PLACEHOLDER_LEAK_INTO_SPLIT")
+    if split == "placeholder" and not item.get("placeholder"):
         codes.append("PLACEHOLDER_FLAG_MISSING")
+
+    # citation resolve when anchor map present
+    if anchors is not None:
+        for c in required + acceptable:
+            if c and c not in anchors:
+                codes.append("UNRESOLVABLE_CITATION")
+                break
 
     return codes
 
@@ -77,12 +113,13 @@ def main() -> int:
 
     schema = load_schema()
     validator = jsonschema.Draft202012Validator(schema)
+    anchors = load_anchor_map()
 
     all_items = []
-    for p in EVALSET_DIR.glob("*.jsonl"):
+    for p in sorted(EVALSET_DIR.glob("*.jsonl")):
         all_items.extend((p, item) for item in load_items(p))
-    for p in EVALSET_DIR.glob("*.json"):
-        if p.name == "schema.json":
+    for p in sorted(EVALSET_DIR.glob("*.json")):
+        if p.name in ("schema.json",):
             continue
         all_items.extend((p, item) for item in load_items(p))
 
@@ -92,14 +129,12 @@ def main() -> int:
 
     ids = []
     schema_errors = 0
-    rule_counter = Counter()
-    item_rule_codes = []  # for reporting per-item if needed
+    rule_counter: Counter[str] = Counter()
 
     for path, item in all_items:
         item_id = item.get("id", "<missing>")
         ids.append(item_id)
 
-        # Schema
         errs = list(validator.iter_errors(item))
         if errs:
             schema_errors += 1
@@ -107,23 +142,23 @@ def main() -> int:
             print(f"{path}: {item_id}: {len(errs)} schema errors")
             for e in errs[:3]:
                 print(f"  - {e.message}")
-            item_rule_codes.append((item_id, ["SCHEMA"]))
-            continue  # skip further rules if schema fails
+            continue
 
-        # Additional rules
-        violations = check_rules(item)
+        violations = check_rules(item, anchors)
         if violations:
             rule_counter.update(violations)
             print(f"{path}: {item_id}: rule violations: {', '.join(violations)}")
-            item_rule_codes.append((item_id, violations))
         else:
             rule_counter["OK"] += 1
-            item_rule_codes.append((item_id, ["OK"]))
 
     unique_ids = len(set(ids))
     print(f"\nValidated {len(all_items)} items from evalset/")
     print(f"Unique IDs: {unique_ids} / {len(ids)}")
     print(f"Items with schema errors: {schema_errors}")
+    if anchors is None:
+        print("Anchor map: not present (citation resolve skipped)")
+    else:
+        print(f"Anchor map: {len(anchors)} keys")
 
     print("\nRule-code histogram:")
     for code, count in sorted(rule_counter.items()):
@@ -133,10 +168,8 @@ def main() -> int:
     if unique_ids != len(ids):
         print("ERROR: duplicate item IDs detected", file=sys.stderr)
         exit_code = 1
-    if schema_errors or any(c != "OK" for c in rule_counter):
-        # non-zero if any violations
-        if schema_errors or rule_counter.total() > rule_counter.get("OK", 0):
-            exit_code = 1
+    if schema_errors or (rule_counter.total() > rule_counter.get("OK", 0)):
+        exit_code = 1
 
     if exit_code == 0:
         print("\nValidation passed.")

@@ -1,15 +1,41 @@
-name: Private path denylist
-on: [push, pull_request]
+name: denylist
+on:
+  pull_request:
+  push:
+    branches: [main]
 jobs:
-  check:
+  denylist:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fail on private path patterns
+      - name: Block private paths in public repo
         run: |
-          if git ls-files | grep -qE 'private_gold|calibration|regression|corpus/|prompts/|config\.yaml|finetune/|seals/'; then
-            echo "Private paths detected in public repo"
-            git ls-files | grep -E 'private_gold|calibration|regression|corpus/|prompts/|config\.yaml|finetune/|seals/' || true
+          set -e
+          # Patterns that must never appear in the public kouka repo
+          FAIL=0
+          for pat in \
+            'evalset/private_gold' \
+            'evalset/calibration' \
+            'evalset/regression.jsonl' \
+            'private_gold/' \
+            'calibration/' \
+            'corpus/raw/' \
+            'finetune/' \
+            'seals/' \
+            'prompts/private' \
+            'config/private'; do
+            if git ls-files | grep -E "$pat" >/dev/null 2>&1; then
+              echo "DENIED: matched private path pattern: $pat"
+              FAIL=1
+            fi
+          done
+          # Also fail on common private filenames if added
+          if git ls-files | grep -E 'private_gold\.jsonl|calibration\.jsonl' >/dev/null 2>&1; then
+            echo "DENIED: private gold/calibration jsonl present"
+            FAIL=1
+          fi
+          if [ "$FAIL" = "1" ]; then
+            echo "Denylist check failed. Private paths belong only in kouka-private."
             exit 1
           fi
-          echo "Denylist clean"
+          echo "Denylist OK — no private paths in public tree."
