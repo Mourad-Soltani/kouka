@@ -1,24 +1,13 @@
 #!/usr/bin/env python3
-"""Generate METHODOLOGY.md and metric docstrings from docs/metrics.yaml.
+"""Alias for generate_methodology.py (kept so older memo/issue text still works).
 
-Idempotent. CI (methodology-drift.yml) fails if committed docs drift from yaml.
-Wrapper around generate_methodology.py for the E2 naming in Week 1 close-out memo.
+Canonical writer is scripts/generate_methodology.py — it also copies METHODOLOGY.md
+into scorecard/repro/. Do not put logic here; it will reintroduce drift.
 """
 from pathlib import Path
 import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
-script = ROOT / "scripts" / "generate_methodology.py"
-rc = subprocess.call([sys.executable, str(script)])
-if rc != 0:
-    sys.exit(rc)
-# Also ensure scorecard/repro has a symlink or copy of METHODOLOGY for repro package
-repro = ROOT / "scorecard" / "repro"
-repro.mkdir(parents=True, exist_ok=True)
-src = ROOT / "METHODOLOGY.md"
-dst = repro / "METHODOLOGY.md"
-if src.exists():
-    dst.write_text(src.read_text())
-    print(f"Copied METHODOLOGY.md → {dst}")
-print("gen_metrics_docs: OK")
+rc = subprocess.call([sys.executable, str(ROOT / "scripts" / "generate_methodology.py")])
+sys.exit(rc)

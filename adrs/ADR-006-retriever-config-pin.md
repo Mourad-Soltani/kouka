@@ -1,6 +1,6 @@
 # ADR-006: Retriever config hash pin (Week 1 stub)
 
-**Status:** Accepted (pin path established; value filled at freeze)  
+**Status:** Accepted — check enforced in harness.runner when --seal is set; config_sha256 value still null until Week 4 freeze  
 **Date:** 2026-12-02  
 **Deciders:** Engineer (path); value locked Week 4 Day 1 before pre-registration
 
@@ -16,3 +16,9 @@ Post-certification embarrassment pattern: auditor re-runs with a drifted retriev
 ## Consequences
 - Costs nothing now; removes the third-most-common post-cert failure mode.
 - Private corpus/index hashes remain in kouka-private; public repo holds only the pin contract and public-safe hashes.
+
+
+## Implementation
+- `harness/runner.py`: if `--seal` is provided and the manifest contains `retriever_config_sha256`, compare to SHA-256 of `docs/retriever_config.yaml` and exit 2 on mismatch.
+- Tests: `tests/test_adr006_seal.py`.
+- Value of `config_sha256` in the yaml remains null until freeze; seals that omit the key skip the check (Week 1 smoke).

@@ -15,12 +15,9 @@ jobs:
         run: |
           pip install -e ".[dev]" 2>/dev/null || pip install -e .
           pip install pytest pytest-cov
-      - name: Coverage report (informational until ≥80)
+      - name: Coverage ratchet (≥53%, no regression from measured baseline)
         run: |
-          python -m pytest tests/ -q --tb=short --cov=harness --cov-report=term-missing
-          echo "NOTE: Standing standard is ≥80% on harness. Measured baseline 2026-12-02 ~43% (smoke runs via subprocess and does not contribute to runner.py coverage). test-strict enforces the gate locally; CI reports until unit tests close the gap."
-      - name: Coverage gate (strict)
-        # Soften only until unit tests land: fail the job after reporting so the number is visible
-        continue-on-error: true
-        run: |
-          python -m pytest tests/ -q --tb=short --cov=harness --cov-fail-under=80 --cov-report=term-missing
+          # Standing standard #1 target is 80%. Until in-process runner tests land,
+          # CI fails if coverage falls below the measured baseline (ratchet).
+          # Raise this number only when measured coverage has actually increased.
+          python -m pytest tests/ -q --tb=short --cov=harness --cov-fail-under=53 --cov-report=term-missing

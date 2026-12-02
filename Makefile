@@ -15,11 +15,11 @@ setup-train:
 smoke:
 	python -m harness.runner --mode=smoke --models=all --condition=all
 
-# Local iteration: no coverage threshold (current measured ~43%; runner smoke is subprocess)
+# Local iteration: report coverage, ratchet floor (must not decrease)
 test:
-	python -m pytest tests/ -q --tb=short --cov=harness --cov-report=term-missing
+	python -m pytest tests/ -q --tb=short --cov=harness --cov-fail-under=53 --cov-report=term-missing
 
-# CI / DoD gate: fail under 80%. Raise with unit tests as modules land.
+# Standing standard #1 target (80%). Use when raising the bar; CI uses ratchet until then.
 test-strict:
 	python -m pytest tests/ -q --tb=short --cov=harness --cov-fail-under=80 --cov-report=term-missing
 

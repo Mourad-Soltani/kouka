@@ -76,7 +76,12 @@ def main() -> None:
         mid = py.stem
         if mid in id_to_metric:
             update_docstring(py, id_to_metric[mid])
-    print(f"Generated {METHODOLOGY.relative_to(ROOT)} and updated metric docstrings")
+    # Repro package must ship the same METHODOLOGY.md the drift checker validates.
+    # Kept in the writer (not a separate wrapper) so one path cannot diverge (ADR risk).
+    repro = ROOT / "scorecard" / "repro"
+    repro.mkdir(parents=True, exist_ok=True)
+    (repro / "METHODOLOGY.md").write_text(METHODOLOGY.read_text())
+    print(f"Generated {METHODOLOGY.relative_to(ROOT)}, updated metric docstrings, copied to scorecard/repro/")
 
 
 if __name__ == "__main__":

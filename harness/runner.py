@@ -59,6 +59,30 @@ def main() -> int:
         print("[kouka] --mode=final requires --seal=SEAL_MANIFEST.json", file=sys.stderr)
         return 2
 
+    # ADR-006: when a seal is provided, refuse if live retriever config hash ≠ sealed hash
+    if args.seal:
+        seal_path = Path(args.seal)
+        if not seal_path.exists():
+            print(f"[kouka] seal not found: {seal_path}", file=sys.stderr)
+            return 2
+        seal = json.loads(seal_path.read_text())
+        sealed_hash = seal.get("retriever_config_sha256")
+        if sealed_hash:
+            cfg_path = Path("docs/retriever_config.yaml")
+            if not cfg_path.exists():
+                print("[kouka] ADR-006: seal requires docs/retriever_config.yaml", file=sys.stderr)
+                return 2
+            import hashlib
+            live = hashlib.sha256(cfg_path.read_bytes()).hexdigest()
+            if live != sealed_hash:
+                print(
+                    f"[kouka] ADR-006 refuse: live retriever_config sha256={live} "
+                    f"!= sealed={sealed_hash}",
+                    file=sys.stderr,
+                )
+                return 2
+            print(f"[kouka] ADR-006 ok: retriever_config_sha256={live}")
+
     items = load_items(args.evalset)
     if not items:
         print(f"[kouka] no items found for evalset={args.evalset}", file=sys.stderr)
