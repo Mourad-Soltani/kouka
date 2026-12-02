@@ -1,10 +1,11 @@
-"""Minimal harness runner — Week 1 smoke-test path.
+"""Minimal harness runner — Week 1 smoke-test path + full matrix.
 
 Acceptance (Week 1 / 1.12):
   python -m harness.runner --evalset=placeholder --models=m1 --condition=c2
   writes baselines/results/smoke/scores.json
 
-Extended to the full matrix in later weeks.
+B1 (while founder gate open): --mode=smoke --models=all produces
+  3 items × 2 adapters × 2 conditions × 2 runs = 24-row scores.json
 """
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from harness.adapters.anthropic_adapter import AnthropicAdapter
 from harness.adapters.openai_adapter import OpenAIAdapter
 
 
@@ -42,14 +44,15 @@ def load_items(evalset: str) -> list[dict[str, Any]]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Kouka harness runner (Week 1 smoke)")
+    parser = argparse.ArgumentParser(description="Kouka harness runner (Week 1 smoke + matrix)")
     parser.add_argument("--evalset", default="placeholder")
-    parser.add_argument("--models", default="m1")
-    parser.add_argument("--condition", default="c1", choices=["c1", "c2"])
+    parser.add_argument("--models", default="m1", help="m1 | m2 | all (for full smoke matrix)")
+    parser.add_argument("--condition", default="c1", choices=["c1", "c2", "all"])
     parser.add_argument("--mode", default="smoke", choices=["smoke", "baseline", "final"])
     parser.add_argument("--freeze-tag", default=None)
     parser.add_argument("--seal", default=None, help="Path to SEAL_MANIFEST.json (final mode)")
     parser.add_argument("--stub", action="store_true", help="Force stub adapter (default for placeholder)")
+    parser.add_argument("--runs", type=int, default=1, help="Number of runs per item (smoke matrix uses 2)")
     args = parser.parse_args()
 
     if args.mode == "final" and not args.seal:
@@ -61,71 +64,142 @@ def main() -> int:
         print(f"[kouka] no items found for evalset={args.evalset}", file=sys.stderr)
         return 1
 
-    print(
-        f"[kouka] runner mode={args.mode} evalset={args.evalset} "
-        f"models={args.models} condition={args.condition} items={len(items)}"
+    # Full smoke matrix (B1): 3 items × 2 adapters × 2 conditions × 2 runs
+    is_full_matrix = (
+        args.mode == "smoke"
+        and args.models == "all"
+        and args.condition == "all"
     )
 
-    # Adapter: stub for smoke / placeholder so 1.12 acceptance can be demonstrated offline
+    print(
+        f"[kouka] runner mode={args.mode} evalset={args.evalset} "
+        f"models={args.models} condition={args.condition} items={len(items)} "
+        f"full_matrix={is_full_matrix}"
+    )
+
     use_stub = args.stub or args.evalset == "placeholder" or args.mode == "smoke"
-    adapter = OpenAIAdapter(model="gpt-4o-mini", stub=use_stub)
 
     # Output path: 1.12 specifies baselines/results/smoke/scores.json for the placeholder run
     if args.evalset == "placeholder" or args.mode == "smoke":
         out_dir = Path("baselines/results/smoke")
     else:
-        out_dir = Path("baselines/results") / args.models
+        out_dir = Path("baselines/results") / (args.models if args.models != "all" else "matrix")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     rows = []
-    for item in items:
-        passages = []  # stub corpus for Week 1
-        if args.condition == "c2":
-            passages = ["geo-facts#capitals: Paris is the capital of France. Berlin is the capital of Germany."]
-        resp = adapter.generate(item.get("question", ""), passages)
-        rows.append(
-            {
-                "item_id": item.get("id"),
-                "split": item.get("split"),
-                "condition": args.condition,
-                "model": args.models,
-                "run_index": 0,
-                "parse_status": resp.parse_status,
-                "placeholder": item.get("placeholder", False),
-                "answer_text": resp.text,
-                "raw_sha256": resp.raw_sha256,
-                "tokens_in": resp.tokens_in,
-                "tokens_out": resp.tokens_out,
-                "latency_ms": resp.latency_ms,
-                "cost_usd": resp.cost_usd,
-                "metrics": {
-                    "correctness": None,
-                    "citation_precision": None,
-                    "citation_recall": None,
-                    "faithfulness": None,
-                    "factscore": None,
-                    "abstention_tpr": None,
-                    "cost_usd": resp.cost_usd or 0.0,
-                    "latency_ms": resp.latency_ms or 0.0,
-                },
-            }
-        )
+
+    if is_full_matrix:
+        adapters = {
+            "m1": OpenAIAdapter(model="gpt-4o-mini", stub=use_stub, mode="smoke"),
+            "m2": AnthropicAdapter(model="claude-3-5-sonnet-20241022", stub=use_stub, mode="smoke"),
+        }
+        conditions = ["c1", "c2"]
+        n_runs = 2
+        for model_key, adapter in adapters.items():
+            for condition in conditions:
+                for run_idx in range(n_runs):
+                    for item in items:
+                        passages = []
+                        if condition == "c2":
+                            passages = [
+                                "geo-facts#capitals: Paris is the capital of France. Berlin is the capital of Germany."
+                            ]
+                        resp = adapter.generate(item.get("question", ""), passages)
+                        rows.append(
+                            {
+                                "item_id": item.get("id"),
+                                "split": item.get("split"),
+                                "condition": condition,
+                                "model": model_key,
+                                "adapter": "openai-stub" if model_key == "m1" else "anthropic-stub",
+                                "run_index": run_idx,
+                                "parse_status": resp.parse_status,
+                                "placeholder": item.get("placeholder", False),
+                                "answer_text": resp.text,
+                                "raw_sha256": resp.raw_sha256,
+                                "tokens_in": resp.tokens_in,
+                                "tokens_out": resp.tokens_out,
+                                "latency_ms": resp.latency_ms,
+                                "cost_usd": resp.cost_usd,
+                                "metrics": {
+                                    "correctness": None,
+                                    "citation_precision": None,
+                                    "citation_recall": None,
+                                    "faithfulness": None,
+                                    "factscore": None,
+                                    "abstention_tpr": None,
+                                    "cost_usd": resp.cost_usd or 0.0,
+                                    "latency_ms": resp.latency_ms or 0.0,
+                                },
+                            }
+                        )
+        adapter_label = "matrix-stub"
+        models_label = "m1,m2"
+        condition_label = "c1,c2"
+    else:
+        # Legacy single-path (1.12 acceptance)
+        adapter = OpenAIAdapter(model="gpt-4o-mini", stub=use_stub)
+        n_runs = max(1, args.runs)
+        for run_idx in range(n_runs):
+            for item in items:
+                passages = []
+                if args.condition == "c2":
+                    passages = [
+                        "geo-facts#capitals: Paris is the capital of France. Berlin is the capital of Germany."
+                    ]
+                resp = adapter.generate(item.get("question", ""), passages)
+                rows.append(
+                    {
+                        "item_id": item.get("id"),
+                        "split": item.get("split"),
+                        "condition": args.condition,
+                        "model": args.models,
+                        "adapter": "openai-stub" if use_stub else "openai",
+                        "run_index": run_idx,
+                        "parse_status": resp.parse_status,
+                        "placeholder": item.get("placeholder", False),
+                        "answer_text": resp.text,
+                        "raw_sha256": resp.raw_sha256,
+                        "tokens_in": resp.tokens_in,
+                        "tokens_out": resp.tokens_out,
+                        "latency_ms": resp.latency_ms,
+                        "cost_usd": resp.cost_usd,
+                        "metrics": {
+                            "correctness": None,
+                            "citation_precision": None,
+                            "citation_recall": None,
+                            "faithfulness": None,
+                            "factscore": None,
+                            "abstention_tpr": None,
+                            "cost_usd": resp.cost_usd or 0.0,
+                            "latency_ms": resp.latency_ms or 0.0,
+                        },
+                    }
+                )
+        adapter_label = "openai-stub" if use_stub else "openai"
+        models_label = args.models
+        condition_label = args.condition
 
     scores = {
         "status": "smoke",
         "mode": args.mode,
         "evalset": args.evalset,
-        "models": args.models,
-        "condition": args.condition,
+        "models": models_label,
+        "condition": condition_label,
         "n_items": len(items),
         "n_rows": len(rows),
-        "adapter": "openai-stub" if use_stub else "openai",
-        "note": "Week 1 smoke path (1.12). Stub adapter used for offline acceptance. Real scoring in later weeks.",
+        "adapter": adapter_label,
+        "full_matrix": is_full_matrix,
+        "note": (
+            "B1 full smoke matrix (3 items × 2 adapters × 2 conditions × 2 runs). Stub adapters. "
+            if is_full_matrix
+            else "Week 1 smoke path (1.12). Stub adapter used for offline acceptance. Real scoring in later weeks."
+        ),
         "rows": rows,
     }
     out_path = out_dir / "scores.json"
     out_path.write_text(json.dumps(scores, indent=2))
-    print(f"[kouka] wrote {out_path}")
+    print(f"[kouka] wrote {out_path} (n_rows={len(rows)})")
     return 0
 
 
