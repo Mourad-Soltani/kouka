@@ -34,6 +34,43 @@ def verify_retriever_seal(seal: dict[str, Any], config_path: Path = Path("docs/r
 
 
 
+
+def build_result_row(
+    item: dict[str, Any],
+    resp: Any,
+    condition: str,
+    model: str,
+    adapter_label: str,
+    run_idx: int,
+) -> dict[str, Any]:
+    """Pure row builder for smoke/baseline results. Testable without I/O."""
+    return {
+        "item_id": item.get("id"),
+        "split": item.get("split"),
+        "condition": condition,
+        "model": model,
+        "adapter": adapter_label,
+        "run_index": run_idx,
+        "parse_status": getattr(resp, "parse_status", None),
+        "placeholder": item.get("placeholder", False),
+        "answer_text": getattr(resp, "text", None),
+        "raw_sha256": getattr(resp, "raw_sha256", None),
+        "tokens_in": getattr(resp, "tokens_in", None),
+        "tokens_out": getattr(resp, "tokens_out", None),
+        "latency_ms": getattr(resp, "latency_ms", None),
+        "cost_usd": getattr(resp, "cost_usd", None),
+        "metrics": {
+            "correctness": None,
+            "citation_precision": None,
+            "citation_recall": None,
+            "faithfulness": None,
+            "factscore": None,
+            "abstention_tpr": None,
+            "cost_usd": getattr(resp, "cost_usd", None) or 0.0,
+            "latency_ms": getattr(resp, "latency_ms", None) or 0.0,
+        },
+    }
+
 def load_items(evalset: str) -> list[dict[str, Any]]:
     """Load items. For smoke we accept placeholder or public_dev."""
     candidates = [
@@ -134,33 +171,11 @@ def main() -> int:
                                 "geo-facts#capitals: Paris is the capital of France. Berlin is the capital of Germany."
                             ]
                         resp = adapter.generate(item.get("question", ""), passages)
+                        adapter_label = "openai-stub" if model_key == "m1" else "anthropic-stub"
                         rows.append(
-                            {
-                                "item_id": item.get("id"),
-                                "split": item.get("split"),
-                                "condition": condition,
-                                "model": model_key,
-                                "adapter": "openai-stub" if model_key == "m1" else "anthropic-stub",
-                                "run_index": run_idx,
-                                "parse_status": resp.parse_status,
-                                "placeholder": item.get("placeholder", False),
-                                "answer_text": resp.text,
-                                "raw_sha256": resp.raw_sha256,
-                                "tokens_in": resp.tokens_in,
-                                "tokens_out": resp.tokens_out,
-                                "latency_ms": resp.latency_ms,
-                                "cost_usd": resp.cost_usd,
-                                "metrics": {
-                                    "correctness": None,
-                                    "citation_precision": None,
-                                    "citation_recall": None,
-                                    "faithfulness": None,
-                                    "factscore": None,
-                                    "abstention_tpr": None,
-                                    "cost_usd": resp.cost_usd or 0.0,
-                                    "latency_ms": resp.latency_ms or 0.0,
-                                },
-                            }
+                            build_result_row(
+                                item, resp, condition, model_key, adapter_label, run_idx
+                            )
                         )
         adapter_label = "matrix-stub"
         models_label = "m1,m2"
@@ -177,33 +192,11 @@ def main() -> int:
                         "geo-facts#capitals: Paris is the capital of France. Berlin is the capital of Germany."
                     ]
                 resp = adapter.generate(item.get("question", ""), passages)
+                adapter_label = "openai-stub" if use_stub else "openai"
                 rows.append(
-                    {
-                        "item_id": item.get("id"),
-                        "split": item.get("split"),
-                        "condition": args.condition,
-                        "model": args.models,
-                        "adapter": "openai-stub" if use_stub else "openai",
-                        "run_index": run_idx,
-                        "parse_status": resp.parse_status,
-                        "placeholder": item.get("placeholder", False),
-                        "answer_text": resp.text,
-                        "raw_sha256": resp.raw_sha256,
-                        "tokens_in": resp.tokens_in,
-                        "tokens_out": resp.tokens_out,
-                        "latency_ms": resp.latency_ms,
-                        "cost_usd": resp.cost_usd,
-                        "metrics": {
-                            "correctness": None,
-                            "citation_precision": None,
-                            "citation_recall": None,
-                            "faithfulness": None,
-                            "factscore": None,
-                            "abstention_tpr": None,
-                            "cost_usd": resp.cost_usd or 0.0,
-                            "latency_ms": resp.latency_ms or 0.0,
-                        },
-                    }
+                    build_result_row(
+                        item, resp, args.condition, args.models, adapter_label, run_idx
+                    )
                 )
         adapter_label = "openai-stub" if use_stub else "openai"
         models_label = args.models
