@@ -71,6 +71,19 @@ def build_result_row(
         },
     }
 
+
+def is_full_smoke_matrix(mode: str, models: str, condition: str) -> bool:
+    """Pure: True when B1 full 24-row smoke matrix is requested."""
+    return mode == "smoke" and models == "all" and condition == "all"
+
+
+def output_dir_for(evalset: str, mode: str, models: str) -> Path:
+    """Pure: decide baselines output directory (1.12 + matrix)."""
+    if evalset == "placeholder" or mode == "smoke":
+        return Path("baselines/results/smoke")
+    return Path("baselines/results") / (models if models != "all" else "matrix")
+
+
 def load_items(evalset: str) -> list[dict[str, Any]]:
     """Load items. For smoke we accept placeholder or public_dev."""
     candidates = [
@@ -131,11 +144,7 @@ def main() -> int:
         return 1
 
     # Full smoke matrix (B1): 3 items × 2 adapters × 2 conditions × 2 runs
-    is_full_matrix = (
-        args.mode == "smoke"
-        and args.models == "all"
-        and args.condition == "all"
-    )
+    is_full_matrix = is_full_smoke_matrix(args.mode, args.models, args.condition)
 
     print(
         f"[kouka] runner mode={args.mode} evalset={args.evalset} "
@@ -146,10 +155,7 @@ def main() -> int:
     use_stub = args.stub or args.evalset == "placeholder" or args.mode == "smoke"
 
     # Output path: 1.12 specifies baselines/results/smoke/scores.json for the placeholder run
-    if args.evalset == "placeholder" or args.mode == "smoke":
-        out_dir = Path("baselines/results/smoke")
-    else:
-        out_dir = Path("baselines/results") / (args.models if args.models != "all" else "matrix")
+    out_dir = output_dir_for(args.evalset, args.mode, args.models)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     rows = []

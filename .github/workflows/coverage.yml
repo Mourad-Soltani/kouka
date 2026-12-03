@@ -18,6 +18,6 @@ jobs:
       # Standard #1 target is 80% on harness/ and reliability-core/.
       # reliability-core currently holds public interface stubs only (no executable LOC yet),
       # so the measured ratchet applies to harness/. Raise fail-under only when measured coverage rises.
-      - name: Coverage ratchet (>=56%, no regression from measured baseline)
+      - name: Coverage ratchet (>=58%, no regression from measured baseline)
         run: |
-          python -m pytest tests/ -q --tb=short --cov=harness --cov-fail-under=56 --cov-report=term-missing
+          python -m pytest tests/ -q --tb=short --cov=harness --cov-fail-under=58 --cov-report=term-missing
