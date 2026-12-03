@@ -84,6 +84,38 @@ def output_dir_for(evalset: str, mode: str, models: str) -> Path:
     return Path("baselines/results") / (models if models != "all" else "matrix")
 
 
+
+
+def build_scores_payload(
+    mode: str,
+    evalset: str,
+    models_label: str,
+    condition_label: str,
+    n_items: int,
+    rows: list[dict[str, Any]],
+    adapter_label: str,
+    is_full_matrix: bool,
+) -> dict[str, Any]:
+    """Pure: construct the scores.json payload."""
+    return {
+        "status": "smoke",
+        "mode": mode,
+        "evalset": evalset,
+        "models": models_label,
+        "condition": condition_label,
+        "n_items": n_items,
+        "n_rows": len(rows),
+        "adapter": adapter_label,
+        "full_matrix": is_full_matrix,
+        "note": (
+            "B1 full smoke matrix (3 items × 2 adapters × 2 conditions × 2 runs). Stub adapters. "
+            if is_full_matrix
+            else "Week 1 smoke path (1.12). Stub adapter used for offline acceptance. Real scoring in later weeks."
+        ),
+        "rows": rows,
+    }
+
+
 def load_items(evalset: str) -> list[dict[str, Any]]:
     """Load items. For smoke we accept placeholder or public_dev."""
     candidates = [
@@ -208,23 +240,16 @@ def main() -> int:
         models_label = args.models
         condition_label = args.condition
 
-    scores = {
-        "status": "smoke",
-        "mode": args.mode,
-        "evalset": args.evalset,
-        "models": models_label,
-        "condition": condition_label,
-        "n_items": len(items),
-        "n_rows": len(rows),
-        "adapter": adapter_label,
-        "full_matrix": is_full_matrix,
-        "note": (
-            "B1 full smoke matrix (3 items × 2 adapters × 2 conditions × 2 runs). Stub adapters. "
-            if is_full_matrix
-            else "Week 1 smoke path (1.12). Stub adapter used for offline acceptance. Real scoring in later weeks."
-        ),
-        "rows": rows,
-    }
+    scores = build_scores_payload(
+        args.mode,
+        args.evalset,
+        models_label,
+        condition_label,
+        len(items),
+        rows,
+        adapter_label,
+        is_full_matrix,
+    )
     out_path = out_dir / "scores.json"
     out_path.write_text(json.dumps(scores, indent=2))
     print(f"[kouka] wrote {out_path} (n_rows={len(rows)})")

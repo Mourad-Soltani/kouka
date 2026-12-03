@@ -20,4 +20,4 @@ jobs:
       # so the measured ratchet applies to harness/. Raise fail-under only when measured coverage rises.
       - name: Coverage ratchet (>=58%, no regression from measured baseline)
         run: |
-          python -m pytest tests/ -q --tb=short --cov=harness --cov-fail-under=58 --cov-report=term-missing
+          python -m pytest tests/ -q --tb=short --cov=harness --cov-fail-under=60 --cov-report=term-missing
