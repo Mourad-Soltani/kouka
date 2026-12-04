@@ -87,3 +87,42 @@ def test_build_full_matrix_rows_with_mock():
     assert all(r["model"] == "m1" for r in rows)
     assert all(r["adapter"] == "openai-stub" for r in rows)
     assert mock_adapter.generate.call_count == 4
+
+
+def test_verify_retriever_seal_no_hash():
+    from harness.runner import verify_retriever_seal
+    ok, msg = verify_retriever_seal({})
+    assert ok is True
+    assert "skip" in msg
+
+
+def test_verify_retriever_seal_missing_config(tmp_path):
+    from harness.runner import verify_retriever_seal
+    seal = {"retriever_config_sha256": "deadbeef"}
+    ok, msg = verify_retriever_seal(seal, config_path=tmp_path / "missing.yaml")
+    assert ok is False
+    assert "requires" in msg
+
+
+def test_verify_retriever_seal_mismatch(tmp_path):
+    from harness.runner import verify_retriever_seal
+    import hashlib
+    cfg = tmp_path / "retriever_config.yaml"
+    cfg.write_text("dummy: true\n")
+    live = hashlib.sha256(cfg.read_bytes()).hexdigest()
+    seal = {"retriever_config_sha256": "wronghash"}
+    ok, msg = verify_retriever_seal(seal, config_path=cfg)
+    assert ok is False
+    assert live in msg or "refuse" in msg
+
+
+def test_verify_retriever_seal_ok(tmp_path):
+    from harness.runner import verify_retriever_seal
+    import hashlib
+    cfg = tmp_path / "retriever_config.yaml"
+    cfg.write_text("dummy: true\n")
+    live = hashlib.sha256(cfg.read_bytes()).hexdigest()
+    seal = {"retriever_config_sha256": live}
+    ok, msg = verify_retriever_seal(seal, config_path=cfg)
+    assert ok is True
+    assert live in msg
