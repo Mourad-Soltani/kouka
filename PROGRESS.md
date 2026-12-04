@@ -1,27 +1,25 @@
 # Kouka Progress Log
 
 ## Current status
-- **Date**: 2026-12-04
+- **Date**: 2026-12-05 early AM
 - **Sprint**: 0
-- **Week / Day**: Week 1 engineering closed. Founder Monday blockers still open.
-- **Gate status**: Week 2 Day 1 needs **1.6 + 1.14a**. P0 unanswerable: **(a) 80-100** (recorded on issue #4).
+- **Week / Day**: Week 1 engineering closed. Landing stacked PRs. Founder gate still open (1.6 + 1.14a).
+- **Gate status**: Week 2 Day 1 needs **1.6 + 1.14a**. P0 unanswerable: **(a) 80-100**.
 
-## This run (2026-12-04 early)
-- **Incident 1.17c recorded**: 1c16d87 (22:09) wrote empty files to main; c8ff85b (22:11) restored them. Both were direct-to-main pushes — second PR-workflow breach same day.
-- Stopped all direct pushes to main.
-- Rebased PR #6 work onto current main (c8ff85b). Resolved duplication: kept single implementation `run_matrix` (from PR #6; supports generate_fn for unit tests). Removed parallel `build_full_matrix_rows`.
-- CI install fix (eval deps + `--no-deps`) included in the rebased branch.
-- No private data. Working tree prepared for PR-only workflow.
+## This run (2026-12-05 early)
+- PR #7 closed as superseded by #8.
+- PR #6 updated onto current main (run_matrix clean, no build_full_matrix_rows duplicate).
+- PR #8 to be verified next (must not reintroduce build_full_matrix_rows).
+- Engineer action: land #6 then #8, measure coverage, STOP. No new branches.
 
 ## Next steps
-1. **Founder**: Review and merge the rebased PR #6 (only path that un-reds main). Close 1.6 + 1.14a. Decide 1.16 ZDR or E6. Binding PLAN text = separate PR (1.15).
-2. **Engineer**: After merge, measure coverage on green CI; raise floor only to measured value. Gate closes → gold-set support (IDs/codes only). Gate slips → pure helpers / adapter stubs toward 65%+.
-3. **1.18** P1–P4 by Week 2 Wednesday.
+1. **Founder:** close 1.6 (corpus to counsel) and 1.14a (expert contract + capacity). Merge #6 if not already. ZDR/E6 decision on #4.
+2. **Engineer after merges:** coverage measure on main → post status → stop pending founder gate.
+3. Gate closes → private ingestion 1.7-1.8 then gold-set support (IDs/codes only).
 
 ## Blockers
-- Monday: 1.6, 1.14a
-- Week 2 dated: 1.14b, 1.15, 1.16/E6, 1.18
-- PR #6 (rebased) awaiting founder review + merge; main remains red until then.
+- Founder: 1.6, 1.14a
+- PRs: #6 and #8 landing now
 
 ## Gate notes
-- No private data in public repo. PR workflow re-enforced: branch + PR only, no exceptions. CI fix and single matrix path live on the rebased branch.
+- No private data. Denylist respected. Training isolation structural.
