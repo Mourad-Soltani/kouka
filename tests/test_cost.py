@@ -20,3 +20,15 @@ def test_cost_usd_gpt():
 
 def test_missing_model_falls_back():
     assert cost_usd(100, 100, "unknown-model") == 0.0
+
+
+def test_load_price_table_invalid_path():
+    pt = load_price_table("/nonexistent/price_table.json")
+    assert pt == DEFAULT_PRICE_TABLE
+
+
+def test_load_price_table_invalid_json(tmp_path):
+    bad = tmp_path / "bad.json"
+    bad.write_text("not json")
+    pt = load_price_table(str(bad))
+    assert pt == DEFAULT_PRICE_TABLE
