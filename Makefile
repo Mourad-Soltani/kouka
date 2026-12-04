@@ -17,7 +17,7 @@ smoke:
 
 # Local iteration: report coverage, ratchet floor (must not decrease)
 test:
-	python -m pytest tests/ -q --tb=short --cov=harness --cov-fail-under=60 --cov-report=term-missing
+	python -m pytest tests/ -q --tb=short --cov=harness --cov-fail-under=70 --cov-report=term-missing
 
 # Standing standard #1 target (80%). Use when raising the bar; CI uses ratchet until then.
 test-strict:
