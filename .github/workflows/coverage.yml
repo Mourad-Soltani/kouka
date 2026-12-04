@@ -12,10 +12,11 @@ jobs:
         with:
           python-version: "3.11"
       # Install only eval/test deps. Never full train stack (vllm/CUDA).
+      # Matches the pattern that made PR #6 green.
       - name: Install
         run: |
-          pip install pydantic pytest pytest-cov pyyaml httpx openai anthropic jsonschema
+          pip install pydantic pytest pytest-cov pyyaml httpx openai anthropic jsonschema rank_bm25
           pip install -e . --no-deps
       - name: Coverage ratchet (no regression)
         run: |
-          python -m pytest tests/ -q --tb=short --cov=harness --cov-fail-under=60 --cov-report=term-missing
+          python -m pytest tests/ -q --tb=short --cov=harness --cov-fail-under=65 --cov-report=term-missing
