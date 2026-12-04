@@ -1,11 +1,11 @@
-"""Minimal harness runner — Week 1 smoke-test path + full matrix.
+"""Minimal harness runner - Week 1 smoke-test path + full matrix.
 
 Acceptance (Week 1 / 1.12):
   python -m harness.runner --evalset=placeholder --models=m1 --condition=c2
   writes baselines/results/smoke/scores.json
 
 B1 (while founder gate open): --mode=smoke --models=all produces
-  3 items × 2 adapters × 2 conditions × 2 runs = 24-row scores.json
+  3 items x 2 adapters x 2 conditions x 2 runs = 24-row scores.json
 """
 from __future__ import annotations
 
@@ -13,14 +13,18 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from harness.adapters.anthropic_adapter import AnthropicAdapter
 from harness.adapters.openai_adapter import OpenAIAdapter
 
-def verify_retriever_seal(seal: dict[str, Any], config_path: Path = Path("docs/retriever_config.yaml")) -> tuple[bool, str]:
-    """ADR-006: return (ok, message). Pure — unit-testable without subprocess."""
+
+def verify_retriever_seal(
+    seal: dict[str, Any], config_path: Path = Path("docs/retriever_config.yaml")
+) -> tuple[bool, str]:
+    """ADR-006: return (ok, message). Pure - unit-testable without subprocess."""
     import hashlib
+
     sealed_hash = seal.get("retriever_config_sha256")
     if not sealed_hash:
         return True, "no retriever_config_sha256 in seal; skip"
@@ -30,9 +34,6 @@ def verify_retriever_seal(seal: dict[str, Any], config_path: Path = Path("docs/r
     if live != sealed_hash:
         return False, f"ADR-006 refuse: live={live} != sealed={sealed_hash}"
     return True, f"ADR-006 ok: retriever_config_sha256={live}"
-
-
-
 
 
 def build_result_row(
@@ -84,8 +85,6 @@ def output_dir_for(evalset: str, mode: str, models: str) -> Path:
     return Path("baselines/results") / (models if models != "all" else "matrix")
 
 
-
-
 def build_scores_payload(
     mode: str,
     evalset: str,
@@ -108,7 +107,7 @@ def build_scores_payload(
         "adapter": adapter_label,
         "full_matrix": is_full_matrix,
         "note": (
-            "B1 full smoke matrix (3 items × 2 adapters × 2 conditions × 2 runs). Stub adapters. "
+            "B1 full smoke matrix (3 items x 2 adapters x 2 conditions x 2 runs). Stub adapters. "
             if is_full_matrix
             else "Week 1 smoke path (1.12). Stub adapter used for offline acceptance. Real scoring in later weeks."
         ),
@@ -116,31 +115,69 @@ def build_scores_payload(
     }
 
 
-def build_full_matrix_rows(
+def run_matrix(
     items: list[dict[str, Any]],
-    adapters: dict[str, Any],
-    conditions: list[str],
+    *,
+    is_full_matrix: bool,
+    condition: str,
+    models: str,
+    use_stub: bool,
     n_runs: int,
-) -> list[dict[str, Any]]:
-    """Generate full smoke matrix rows. Pure given adapters. Testable with mocks."""
+    generate_fn: Callable[[Any, str, list[str]], Any] | None = None,
+) -> tuple[list[dict[str, Any]], str, str, str]:
+    """Expand items x models x conditions x runs and dispatch generate.
+
+    Returns (rows, adapter_label, models_label, condition_label).
+    Optional generate_fn enables in-process tests without real adapters.
+    """
     rows: list[dict[str, Any]] = []
-    for model_key, adapter in adapters.items():
-        for condition in conditions:
-            for run_idx in range(n_runs):
-                for item in items:
-                    passages = []
-                    if condition == "c2":
-                        passages = [
-                            "geo-facts#capitals: Paris is the capital of France. Berlin is the capital of Germany."
-                        ]
-                    resp = adapter.generate(item.get("question", ""), passages)
-                    adapter_label = "openai-stub" if model_key == "m1" else "anthropic-stub"
-                    rows.append(
-                        build_result_row(
-                            item, resp, condition, model_key, adapter_label, run_idx
+
+    def _gen(adapter: Any, question: str, passages: list[str]) -> Any:
+        if generate_fn is not None:
+            return generate_fn(adapter, question, passages)
+        return adapter.generate(question, passages)
+
+    if is_full_matrix:
+        adapters = {
+            "m1": OpenAIAdapter(model="gpt-4o-mini", stub=use_stub, mode="smoke"),
+            "m2": AnthropicAdapter(model="claude-3-5-sonnet-20241022", stub=use_stub, mode="smoke"),
+        }
+        conditions = ["c1", "c2"]
+        matrix_runs = 2
+        for model_key, adapter in adapters.items():
+            for cond in conditions:
+                for run_idx in range(matrix_runs):
+                    for item in items:
+                        passages: list[str] = []
+                        if cond == "c2":
+                            passages = [
+                                "geo-facts#capitals: Paris is the capital of France. Berlin is the capital of Germany."
+                            ]
+                        resp = _gen(adapter, item.get("question", ""), passages)
+                        adapter_label = "openai-stub" if model_key == "m1" else "anthropic-stub"
+                        rows.append(
+                            build_result_row(
+                                item, resp, cond, model_key, adapter_label, run_idx
+                            )
                         )
-                    )
-    return rows
+        return rows, "matrix-stub", "m1,m2", "c1,c2"
+
+    adapter = OpenAIAdapter(model="gpt-4o-mini", stub=use_stub)
+    runs = max(1, n_runs)
+    for run_idx in range(runs):
+        for item in items:
+            passages = []
+            if condition == "c2":
+                passages = [
+                    "geo-facts#capitals: Paris is the capital of France. Berlin is the capital of Germany."
+                ]
+            resp = _gen(adapter, item.get("question", ""), passages)
+            adapter_label = "openai-stub" if use_stub else "openai"
+            rows.append(
+                build_result_row(item, resp, condition, models, adapter_label, run_idx)
+            )
+    adapter_label = "openai-stub" if use_stub else "openai"
+    return rows, adapter_label, models, condition
 
 
 def load_items(evalset: str) -> list[dict[str, Any]]:
@@ -183,7 +220,6 @@ def main() -> int:
         print("[kouka] --mode=final requires --seal=SEAL_MANIFEST.json", file=sys.stderr)
         return 2
 
-    # ADR-006: when a seal is provided, refuse if live retriever config hash ≠ sealed hash
     if args.seal:
         seal_path = Path(args.seal)
         if not seal_path.exists():
@@ -202,7 +238,6 @@ def main() -> int:
         print(f"[kouka] no items found for evalset={args.evalset}", file=sys.stderr)
         return 1
 
-    # Full smoke matrix (B1): 3 items × 2 adapters × 2 conditions × 2 runs
     is_full_matrix = is_full_smoke_matrix(args.mode, args.models, args.condition)
 
     print(
@@ -212,44 +247,17 @@ def main() -> int:
     )
 
     use_stub = args.stub or args.evalset == "placeholder" or args.mode == "smoke"
-
-    # Output path: 1.12 specifies baselines/results/smoke/scores.json for the placeholder run
     out_dir = output_dir_for(args.evalset, args.mode, args.models)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    if is_full_matrix:
-        adapters = {
-            "m1": OpenAIAdapter(model="gpt-4o-mini", stub=use_stub, mode="smoke"),
-            "m2": AnthropicAdapter(model="claude-3-5-sonnet-20241022", stub=use_stub, mode="smoke"),
-        }
-        conditions = ["c1", "c2"]
-        n_runs = 2
-        rows = build_full_matrix_rows(items, adapters, conditions, n_runs)
-        adapter_label = "matrix-stub"
-        models_label = "m1,m2"
-        condition_label = "c1,c2"
-    else:
-        # Legacy single-path (1.12 acceptance)
-        adapter = OpenAIAdapter(model="gpt-4o-mini", stub=use_stub)
-        n_runs = max(1, args.runs)
-        rows = []
-        for run_idx in range(n_runs):
-            for item in items:
-                passages = []
-                if args.condition == "c2":
-                    passages = [
-                        "geo-facts#capitals: Paris is the capital of France. Berlin is the capital of Germany."
-                    ]
-                resp = adapter.generate(item.get("question", ""), passages)
-                adapter_label = "openai-stub" if use_stub else "openai"
-                rows.append(
-                    build_result_row(
-                        item, resp, args.condition, args.models, adapter_label, run_idx
-                    )
-                )
-        adapter_label = "openai-stub" if use_stub else "openai"
-        models_label = args.models
-        condition_label = args.condition
+    rows, adapter_label, models_label, condition_label = run_matrix(
+        items,
+        is_full_matrix=is_full_matrix,
+        condition=args.condition,
+        models=args.models,
+        use_stub=use_stub,
+        n_runs=args.runs,
+    )
 
     scores = build_scores_payload(
         args.mode,

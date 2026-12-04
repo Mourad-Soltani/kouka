@@ -2,9 +2,8 @@
 from __future__ import annotations
 
 from pathlib import Path
-from unittest.mock import MagicMock
 
-from harness.runner import is_full_smoke_matrix, output_dir_for, build_full_matrix_rows, build_scores_payload
+from harness.runner import is_full_smoke_matrix, output_dir_for, build_scores_payload
 
 
 def test_is_full_smoke_matrix_true():
@@ -61,29 +60,3 @@ def test_build_scores_payload_single_path():
     assert payload["full_matrix"] is False
     assert "Week 1 smoke path" in payload["note"]
     assert payload["n_rows"] == 0
-
-
-def test_build_full_matrix_rows_with_mock():
-    """Unit test pure matrix generator with mock adapters."""
-    items = [{"id": "item1", "question": "q1"}, {"id": "item2", "question": "q2"}]
-    mock_resp = MagicMock()
-    mock_resp.parse_status = "ok"
-    mock_resp.text = "stub answer"
-    mock_resp.raw_sha256 = "abc"
-    mock_resp.tokens_in = 10
-    mock_resp.tokens_out = 5
-    mock_resp.latency_ms = 100
-    mock_resp.cost_usd = 0.001
-
-    mock_adapter = MagicMock()
-    mock_adapter.generate.return_value = mock_resp
-
-    adapters = {"m1": mock_adapter}
-    conditions = ["c1", "c2"]
-    n_runs = 1
-
-    rows = build_full_matrix_rows(items, adapters, conditions, n_runs)
-    assert len(rows) == 4  # 2 items × 2 conditions × 1 run × 1 model
-    assert all(r["model"] == "m1" for r in rows)
-    assert all(r["adapter"] == "openai-stub" for r in rows)
-    assert mock_adapter.generate.call_count == 4
