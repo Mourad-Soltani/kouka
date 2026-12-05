@@ -1,30 +1,22 @@
-# Corpus Freeze Planning (Week 1 / 1.6–1.8)
+# Corpus Freeze Planning (Week 1 / 1.6–1.8) — Founder closed 2026-12-05
 
-Owner: Founder + Domain Lead + Counsel (source selection and licensing). Engineer prepares tooling once sources are confirmed.
+Owner: Founder (interim) + Domain Lead. Engineer executes ingestion.
 
-## Current status
-- Sources not yet selected (founder-owned).
-- Default per ADR-002: public-domain or permissively licensed regulatory and filings sources.
-- Non-redistributable documents (if any) go to auditor under NDA only.
+## Status: UNBLOCKED
+- Sources: public-domain US federal regulatory and filings (ADR-002 default + founder attestation 2026-12-05).
+- Formal counsel memo deferred; does not block skeleton freeze.
+- Starter set is public-domain by statute; no non-redistributable material in initial freeze.
 
-## Planned engineer steps (after founder confirmation)
+## Engineer steps (now executable)
+1. Prepare public-domain source files in private `corpus/raw/` (or equivalent).
+2. Run `scripts/ingest_corpus.py` → normalize, section-segment, doc_ids, anchor_map.json, deterministic SHA-256.
+3. Seeded stratified draw (~60% eval_eligible / ~40% train_only).
+4. Write corpus_manifest.json; set corpus_version.
+5. Run `scripts/verify_corpus_readiness.py`.
+6. Tag `corpus-frozen` on kouka-private once checks pass.
 
-1. Select concrete sources + counsel license review per document.
-2. Build ingestion tooling (private repo):
-   - Normalize + section-segment
-   - Assign stable `doc_id`
-   - Produce `anchor_map.json` (doc_id#section → text span / hash)
-   - Re-run must produce identical SHA-256 per doc
-3. Seeded stratified draw (~60% eval_eligible / ~40% train_only)
-4. Write `corpus_manifest.json` (doc_id, source, license, redistributable, SHA-256, retrieval_date, doc_role)
-5. Set `corpus_version`, tag `corpus-frozen` on private repo
-6. Public reproduction ships manifest + fetch script only
-
-## Constraints
-- No eval_eligible document may supply >5% of the 580 gold items
-- Gold items may cite only eval_eligible documents
-- Training uses train_only only (structural isolation)
-- All private paths remain exclusively in kouka-private
-
-## Next
-Founder selects sources → engineer implements ingestion scripts in private repo.
+## Constraints (unchanged)
+- No eval_eligible document may supply >5% of the 580 gold items.
+- Gold items cite only eval_eligible documents.
+- Training uses train_only only.
+- All private paths stay in kouka-private.

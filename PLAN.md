@@ -1,17 +1,15 @@
-# Kouka PLAN.md (placeholder - full content from companion docs)
-
-<!-- CRITICAL: Do not expand this placeholder verbatim.
-The body must not contain a numeric Rule 1(b) until the founder pastes binding text.
-See ENGINEERING_HANDOFF.md Sec.2 D1 / ADR-001 and docs/instructions/week-01-closeout-v2.md Sec.7.
-Founder item 1.15 (Issue #4). -->
+# Kouka PLAN.md — Binding Governance (Founder close 2026-12-05)
 
 ## Rule 1
-Rule 1(a): one signed MOU with conversion price is the primary path.
+**Rule 1(a) — Binding test:** At least one signed MOU with a stated conversion price.
 
-Rule 1(b): see docs/instructions/week-01-closeout-v2.md Sec.7.
-[FOUNDER: paste binding text - 1(a)-only per ADR-001, or ~30 partners at $500K/40%, or ~20 at $750K/40%. Do not use 20x$500Kx40% - that equals $4M, not $6M-$10M.]
+**Rule 1(b):** Non-binding. Weighted pipeline is reported for visibility only. Per ADR-001 (default applied 2026-11-29 and reaffirmed 2026-12-05), the binding commercial gate is Rule 1(a) only. No partner-count × ACV arithmetic is binding.
 
 ## Rule 2
-(See full governance in companion PLAN.md)
+Open-source split and public/private boundary as defined in ENGINEERING_HANDOFF.md and the dual-repo denylist. Private paths (private_gold, calibration, regression, corpus, prompts, config, finetune, seals) remain exclusively in kouka-private.
 
-This file will be completed when the founder pastes binding Rule 1 / Rule 2 text (Issue #4 item 1.15).
+## Valuation ladder
+Engineering builds certified artifacts. The ladder prices them after a GO decision and signed auditor letter. No valuation claims are made in this file.
+
+## Status
+Founder closed item 1.15 on 2026-12-05 by pasting binding text (1(a)-only path).

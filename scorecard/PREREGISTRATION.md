@@ -42,7 +42,7 @@ Seven metrics: correctness, citation, faithfulness, FActScore, abstention, cost,
 - A hypothesis passes only if its improvement is significant after Holm and both guards hold: (a) for abstention, the upper bound of the FPR difference is at most +0.05 (always abstaining must not win); (b) correctness non-inferiority: lower bound of the correctness difference is at least -0.05. Margins are D2 defaults (1.5x cost, +0.05 FPR, -0.05 correctness).
 - Secondary H5-H8: the same four tests against M1-S and M2-S. Reported, not gating.
 - Cost: comparable means Kouka cost per 1K queries / comparator cost per 1K queries is at most 1.5. Latency ratio reported, not gating.
-- With 60 unanswerable items, abstention TPR carries roughly ±10 points of uncertainty at 95%. Always report it that way.
+- Target unanswerable count raised to 80–100 (founder P0 decision 2026-12-05) to restore ~±10 pt power. Always report the actual n and Wilson CI.
 
 ## Go/No-Go rule (pre-registered)
 - **GO:** H1-H4 all pass, cost ratio at most 1.5 against both M1 and M2, and all integrity checks pass (seal verified, row completeness 100% with every missing row logged, training-isolation overlap = 0, no unlogged deviation from pre-registration).
@@ -56,6 +56,10 @@ Seven metrics: correctness, citation, faithfulness, FActScore, abstention, cost,
 - P2: TBD
 - P3: TBD
 - P4: TBD
+
+## ZDR fallback (TRIGGERED 2026-12-05)
+
+E6 activated by founder gate-close. C2 headline = Kouka vs S. Incumbents diagnostic only.
 
 ## ZDR fallback (if triggered)
 If neither OpenAI nor Anthropic offers ZDR at first baseline call:
