@@ -2,8 +2,8 @@
 """Validate evalset items against schema and integrity rules (IDs/codes only).
 
 Engineer validation path for Weeks 2–3. Never prints answer text for private items.
-Acceptance (E5): schema, required ⊆ acceptable, citation resolve (when anchor_map present),
-placeholder excluded from real splits, drafting_by populated.
+Rules: schema, required ⊆ acceptable, citation resolve (when anchor_map present),
+placeholder excluded from real splits, drafted_by populated.
 """
 from __future__ import annotations
 
@@ -14,9 +14,8 @@ from pathlib import Path
 
 try:
     import jsonschema
-except ImportError:
-    print("jsonschema required: pip install jsonschema", file=sys.stderr)
-    sys.exit(1)
+except ImportError:  # pragma: no cover
+    jsonschema = None  # type: ignore
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "evalset" / "schema.json"
@@ -59,12 +58,15 @@ def load_anchor_map() -> set[str] | None:
             anchors = data.get("anchors") or data
             if isinstance(anchors, dict):
                 return set(anchors.keys())
+            if isinstance(anchors, list):
+                return set(anchors)
             return set()
     return None  # no map yet — skip resolve checks
 
 
 def check_rules(item: dict, anchors: set[str] | None) -> list[str]:
-    codes = []
+    """Return list of rule violation codes for one item (IDs only, no answer text)."""
+    codes: list[str] = []
     required = item.get("required_citations") or []
     acceptable = item.get("acceptable_citations") or []
 
@@ -85,7 +87,7 @@ def check_rules(item: dict, anchors: set[str] | None) -> list[str]:
         if not item.get("gold_answer"):
             codes.append("ANSWERABLE_MISSING_GOLD")
 
-    # drafting_by required for non-placeholder
+    # drafted_by required for non-placeholder
     if not item.get("placeholder") and not item.get("drafted_by"):
         codes.append("MISSING_DRAFTED_BY")
 
@@ -98,7 +100,7 @@ def check_rules(item: dict, anchors: set[str] | None) -> list[str]:
 
     # citation resolve when anchor map present
     if anchors is not None:
-        for c in required + acceptable:
+        for c in list(required) + list(acceptable):
             if c and c not in anchors:
                 codes.append("UNRESOLVABLE_CITATION")
                 break
@@ -107,6 +109,9 @@ def check_rules(item: dict, anchors: set[str] | None) -> list[str]:
 
 
 def main() -> int:
+    if jsonschema is None:
+        print("jsonschema required: pip install jsonschema", file=sys.stderr)
+        return 1
     if not SCHEMA_PATH.exists():
         print(f"Schema not found: {SCHEMA_PATH}", file=sys.stderr)
         return 1
@@ -115,7 +120,7 @@ def main() -> int:
     validator = jsonschema.Draft202012Validator(schema)
     anchors = load_anchor_map()
 
-    all_items = []
+    all_items: list[tuple[Path, dict]] = []
     for p in sorted(EVALSET_DIR.glob("*.jsonl")):
         all_items.extend((p, item) for item in load_items(p))
     for p in sorted(EVALSET_DIR.glob("*.json")):
@@ -127,7 +132,7 @@ def main() -> int:
         print("No evalset items found.")
         return 0
 
-    ids = []
+    ids: list[str] = []
     schema_errors = 0
     rule_counter: Counter[str] = Counter()
 

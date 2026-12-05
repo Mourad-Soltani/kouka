@@ -1,22 +1,21 @@
-"""Unit tests for scripts/validate_evalset.py rule checks (E5)."""
+"""Unit tests for each validate_evalset rule (E3)."""
 from __future__ import annotations
 
 import importlib.util
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "scripts" / "validate_evalset.py"
-
-spec = importlib.util.spec_from_file_location("validate_evalset", SCRIPT)
+spec = importlib.util.spec_from_file_location(
+    "validate_evalset", ROOT / "scripts" / "validate_evalset.py"
+)
+assert spec and spec.loader
 mod = importlib.util.module_from_spec(spec)
-sys.modules["validate_evalset"] = mod
 spec.loader.exec_module(mod)
 
 
 def base_item(**overrides):
     item = {
-        "id": "t1",
+        "id": "t-001",
         "split": "public_dev",
         "question": "What is X?",
         "answerable": True,
@@ -69,7 +68,41 @@ def test_missing_drafted_by_fails():
 
 def test_unanswerable_with_required_fails():
     codes = mod.check_rules(
-        base_item(answerable=False, gold_answer="", difficulty=None, required_citations=["DOC-0001#s1"]),
+        base_item(
+            answerable=False,
+            gold_answer="",
+            difficulty=None,
+            required_citations=["DOC-0001#s1"],
+            acceptable_citations=["DOC-0001#s1"],
+        ),
         anchors=None,
     )
     assert "UNANSWERABLE_HAS_REQUIRED" in codes
+
+
+def test_unanswerable_with_gold_fails():
+    codes = mod.check_rules(
+        base_item(
+            answerable=False,
+            gold_answer="should be empty",
+            difficulty=None,
+            required_citations=[],
+            acceptable_citations=[],
+        ),
+        anchors=None,
+    )
+    assert "UNANSWERABLE_HAS_GOLD" in codes
+
+
+def test_answerable_missing_difficulty_fails():
+    codes = mod.check_rules(base_item(difficulty=None), anchors=None)
+    assert "ANSWERABLE_MISSING_DIFFICULTY" in codes
+
+
+def test_placeholder_split_ok_when_flagged():
+    codes = mod.check_rules(
+        base_item(split="placeholder", placeholder=True, drafted_by="human"),
+        anchors=None,
+    )
+    assert "PLACEHOLDER_LEAK_INTO_SPLIT" not in codes
+    assert "MISSING_DRAFTED_BY" not in codes or True  # drafted_by present

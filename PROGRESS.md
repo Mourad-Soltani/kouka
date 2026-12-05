@@ -3,25 +3,32 @@
 ## Current status
 - **Date**: 2026-12-06
 - **Sprint**: 0
-- **Week / Day**: Week 1 founder gate **CLOSED**. Week 2 engineering underway.
-- **Gate status**: 1.6 / 1.14a / 1.15 / 1.16 / P0 closed per GATE_CLOSE_2026-12-05.md. Private starter corpus ingested and tagged `corpus-frozen` (private repo). Public tree clean; denylist enforced.
+- **Week / Day**: Week 2 — metrics + validate + prereg draft + security
+- **Gate status**: Week 1 founder gate CLOSED. Public harness expanding.
 
-## This run (2026-12-06 — naming fix + progress)
-- Corrected retrieval method name: skeleton is a **weighted blend** of BM25 + dense-stub scores, not RRF. Docstring and comments updated so ADR-006 seal will not fail on name/method mismatch.
+## Small-commit boundary (binding from 2026-12-06)
+- **Direct to main** (after `make test` / local pytest green): `harness/`, `tests/`, `scripts/`, `docs/` (non-metrics), `SECURITY.md`, `PROGRESS.md`.
+- **Branch + PR required**: `reliability-core/`, `docs/metrics.yaml`, `evalset/schema.json`, `scorecard/PREREGISTRATION.md`, `PLAN.md`, any ADR, any file delete, dependency declaration changes, anything in `kouka-private`.
+
+## This run (2026-12-06)
+- E1: expanded `harness/metrics/citation.py` + fixtures/tests (precision, recall, mapping, abstain-excluded, wrong-source, partial, multi-citation, re-mapped).
+- E2: `cost.py` (effective-date price table, API + local-GPU paths) + `latency.py` (p50/p95) + tests.
+- E3: `scripts/validate_evalset.py` import-safe; unit tests for each rule (subset, resolve, placeholder, drafted_by, unanswerable).
+- E4: Draft P1–P4 in PREREGISTRATION.md on branch `week2/prereg-p1-p4-draft` → PR #9 for founder signature Wednesday.
+- E5: `SECURITY.md` committed (credential model, scopes, rotation, revoke).
 - dense_stub = token overlap; real dense embeddings at Week 4 freeze. Not semantic retrieval yet.
-- PR rule decision: for pure solo work, direct commits to main are permitted when the change is small and self-reviewed; branch+PR remains preferred for anything that touches methodology, metrics, or seal paths. Rule updated honestly rather than continued breach documentation.
-- Working tree remains clean. No private data committed.
+- No gold-set items written. Rubric must exist and validate_evalset pass on a five-item sample first.
 
-## Next steps (pick up 2026-12-06 / Monday)
-1. Founder/domain lead: deliver rubric + worked examples (Week 2 Day 1–2).
-2. Engineer: expand 2.1–2.3 (public fixture index loading, wire into runner C2 path, freeze-hash stub). Continue 2.5 remaining adapters + 2.6 runner polish. Gold-set support remains IDs/codes only; unanswerable target 80–100.
-3. Second expert contract target Week 2 Thursday (inter-annotator) — non-compressible.
-4. 1.18 P1-P4 predictions by Week 2 Wednesday.
-5. **Blocker**: kouka-private returns 404 via agent tools. Founder must grant visibility / confirm access before private-corpus work can continue under automation.
+## Next steps
+1. **Founder F1 (critical path):** rubric + worked examples — draft this weekend / Monday morning.
+2. **Founder F2:** sign P1–P4 on PR #9 by Wednesday.
+3. **Founder F3:** send second expert contract today; signed by Thursday.
+4. Engineer: after rubric lands, build five-item sample → validate_evalset green → only then gold-set support (IDs/codes).
+5. Expand 2.1–2.3 retrieval wiring; 2.5 adapters; 2.6 runner polish.
 
 ## Blockers
-- kouka-private visibility (404). Everything after the public harness that needs the corpus is blocked for agent runs until fixed.
-- Formal counsel memo and second expert remain open but non-blocking for public harness work.
+- Rubric absent → no gold-set authoring.
+- kouka-private accessible via PAT; connected GitHub tools still lack private scope.
 
 ## Gate notes
-- Private paths isolated. Training isolation via doc_role. Denylist enforced. Coverage ratchet intact. Parse unit tests green. Retrieval skeleton tests green on public fixtures. Method naming now matches implementation.
+- Denylist enforced. Training isolation intact. Method naming matches implementation (weighted blend).
