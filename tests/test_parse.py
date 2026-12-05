@@ -1,0 +1,48 @@
+"""Unit tests for harness.parse (Handoff 2.4 acceptance: 10 fixtures)."""
+from __future__ import annotations
+
+import json
+import pytest
+
+from harness.parse import parse_model_output
+
+
+FIXTURES = [
+    # valid
+    ('{"answer": "yes", "citations": []}', "ok"),
+    # fenced
+    ('```json\n{"answer": "yes"}\n```', "ok"),
+    # malformed (trailing comma)
+    ('{"answer": "yes",}', "repaired"),
+    # empty
+    ("", "failed"),
+    # truncated
+    ('{"answer": "yes"', "repaired"),
+    # extra keys ok
+    ('{"answer": "yes", "extra": 1}', "ok"),
+    # wrong types still parse (schema later)
+    ('{"answer": 123}', "ok"),
+    # nested fences
+    ('```\n```json\n{"answer": "yes"}\n```\n```', "ok"),
+    # whitespace
+    ("  \n  ", "failed"),
+    # plain text
+    ("just text", "failed"),
+]
+
+
+@pytest.mark.parametrize("raw,expected_status", FIXTURES)
+def test_parse_fixtures(raw: str, expected_status: str) -> None:
+    data, status = parse_model_output(raw)
+    assert status == expected_status
+    if expected_status != "failed":
+        assert isinstance(data, dict)
+    else:
+        assert data is None
+
+
+def test_repaired_is_valid_json() -> None:
+    raw = '{"answer": "yes",}'
+    data, status = parse_model_output(raw)
+    assert status == "repaired"
+    assert data == {"answer": "yes"}
