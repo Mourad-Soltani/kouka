@@ -1,8 +1,9 @@
 """Public hybrid retrieval skeleton (Handoff 2.1).
 
-BM25 0.4 / dense 0.6 RRF per ENGINEERING_HANDOFF §3 and docs/retriever_config.yaml.
+Weighted blend: BM25 0.4 / dense-stub 0.6 per ENGINEERING_HANDOFF §3 and docs/retriever_config.yaml.
 In-memory index only; public fixtures / tests. Private corpus stays in kouka-private.
-Dense is a deterministic stub (token overlap) until Week 4 freeze.
+Dense is a deterministic stub (token overlap) until Week 4 freeze — not semantic retrieval yet.
+This is a weighted score blend, not Reciprocal Rank Fusion (RRF).
 """
 from __future__ import annotations
 
@@ -22,7 +23,8 @@ def _tokens(text: str) -> list[str]:
 class HybridRetriever:
     """Minimal hybrid retriever for public fixtures.
 
-    bm25_weight=0.4, dense_weight=0.6 (config pin).
+    Weighted blend of BM25 and dense-stub scores (bm25_weight=0.4, dense_weight=0.6).
+    Not RRF — ranks are not fused via reciprocal ranks; raw scores are linearly combined.
     """
 
     def __init__(
@@ -90,7 +92,7 @@ class HybridRetriever:
         for i in range(len(self.passages)):
             bm = self._bm25(q_tokens, i)
             de = self._dense_stub(q_tokens, i)
-            # Reciprocal-rank style blend of raw scores (skeleton)
+            # Weighted blend of raw scores (not RRF)
             score = self.bm25_weight * bm + self.dense_weight * de
             scored.append((score, i))
         scored.sort(key=lambda x: x[0], reverse=True)
