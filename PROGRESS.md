@@ -7,13 +7,13 @@
 - **Gate status**: Week 2 Day 1 needs **1.6 + 1.14a**. P0 unanswerable: **(a) 80–100**.
 
 ## This run (2026-12-05)
-- Private: enhanced ingest_corpus.py (deterministic sectioning, 5% pre-check, sorted JSON). Ready for 1.7 the moment sources arrive. Pushed to kouka-private main (9928fda).
+- Confirmed dual-repo access. Private repo exists and was updated with corpus readiness verifier (`scripts/verify_corpus_readiness.py`).
 - Public: no code changes. Trees clean. Coverage floor 65 still green.
 - Engineer continues to hold on gold items and private data.
 
 ## Next steps
 1. **Founder (weekend):** F2 corpus list → counsel; F3 expert contract + capacity; F1a ZDR; post 1.16 / P0 decision on #4.
-2. **Engineer next:** only after gate close (1.6 + 1.14a) → private ingestion 1.7–1.8 (now better prepared), then gold-set support (IDs/codes only; unanswerable 80–100). Do not invent gold items.
+2. **Engineer next:** only after gate close (1.6 + 1.14a) → private ingestion 1.7–1.8 (now better prepared with verifier), then gold-set support (IDs/codes only; unanswerable 80–100). Do not invent gold items.
 3. If gate slips Monday: do not compress Week 2; slip Week 2/8/12 and say so on #4.
 
 ## Blockers
