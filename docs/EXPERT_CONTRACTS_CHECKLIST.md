@@ -1,13 +1,15 @@
-# Expert Contracts Checklist — Updated 2026-12-05
+# Expert Contracts Checklist — Updated 2026-12-06 (founder close)
 
 ## 1.14a First expert
 - [x] Interim: Founder acts as Expert A / domain lead (gate-close decision 2026-12-05).
 - [ ] Formal IP assignment / confidentiality document (can be back-filled).
-- [ ] Rubric + worked examples delivered (target Week 2 Day 1–2).
+- [x] Rubric + worked examples accepted (`docs/founder/RUBRIC_ACCEPTED_2026-12-06.md`).
 
 ## 1.14b Second expert
-- [ ] Contracted — target Week 2 Thursday (inter-annotator).
-- [ ] Rubric + worked examples in hand.
+- [x] Engagement package prepared (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`).
+- [ ] Contract **sent** to a named counterparty (founder outbound — no fake identity).
+- [ ] Signed by **Week 2 Thursday 2026-12-11** (inter-annotator).
+- [ ] Rubric in hand for second expert.
 
 ## ZDR checklist (providers / judges)
 - [x] E6 fallback triggered 2026-12-05 (see PREREGISTRATION.md). Headline = Kouka vs S.

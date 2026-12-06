@@ -50,12 +50,18 @@ Seven metrics: correctness, citation, faithfulness, FActScore, abstention, cost,
 - **NO-GO:** two or more of H1-H4 fail, or cost ratio above 2.0, or any integrity check fails. Stop or pivot. Do not raise on the artifact.
 
 ## Predictions P1–P4
-(Founder + lead co-write; founder review by Wednesday of Week 2)
+(Founder + lead co-write; **founder-signed 2026-12-06**)
 
-- P1: TBD
-- P2: TBD
-- P3: TBD
-- P4: TBD
+Directional predictions aligned to primary hypotheses H1–H4. Binding for pre-registration until Week 4 external timestamp.
+
+- **P1 (H1 — citation precision vs M1-C2):** Kouka (A3, C2) citation precision exceeds M1-C2 by ≥ 0.08 absolute on the sealed private_gold set (answerable items only), with the difference significant after Holm across H1–H4.
+- **P2 (H2 — citation precision vs M2-C2):** Kouka (A3, C2) citation precision exceeds M2-C2 by ≥ 0.06 absolute under the same scoring and multiplicity control.
+- **P3 (H3 — abstention TPR vs M1-C2):** Kouka abstention TPR on unanswerable items exceeds M1-C2 by ≥ 0.15 absolute, with FPR guard (upper bound of FPR difference ≤ +0.05) holding.
+- **P4 (H4 — abstention TPR vs M2-C2):** Kouka abstention TPR exceeds M2-C2 by ≥ 0.12 absolute, same FPR guard.
+
+**Founder sign-off:** Mourad.Soltani — signed 2026-12-06. Week 3 Day 1 baselines may proceed only with this signed block present.
+
+**Power note:** Unanswerable n target 80–100 (P0 decision 2026-12-05) to support ~±10 pt Wilson CI on abstention TPR.
 
 ## ZDR fallback (TRIGGERED 2026-12-05)
 
