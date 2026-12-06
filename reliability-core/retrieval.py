@@ -1,6 +1,8 @@
-"""Public hybrid retrieval (Handoff 2.1).
+"""Public hybrid retrieval (Handoff 2.1, ADR-007).
 
-Hybrid BM25 (weight 0.4) + dense-stub (weight 0.6) fused with Reciprocal Rank Fusion (k=60).
+Fusion method (ADR-007): weighted RRF, k=60, weights BM25=0.4 / dense=0.6.
+Pure RRF and weighted-score blend rejected (see ADR-007).
+
 In-memory index only; public fixtures / tests. Private corpus stays in kouka-private.
 Dense is a deterministic stub (token overlap) until Week 4 freeze — not semantic embeddings yet.
 Index build is deterministic given fixed passages and seed-free scoring.
@@ -24,7 +26,7 @@ def _tokens(text: str) -> list[str]:
 class HybridRetriever:
     """Hybrid retriever for public fixtures and tests.
 
-    BM25 and dense-stub scores are ranked independently, then fused via
+    ADR-007: BM25 and dense-stub scores are ranked independently, then fused via
     weighted RRF: score = bm25_weight / (RRF_K + bm25_rank) + dense_weight / (RRF_K + dense_rank).
     Ranks are 1-based. Deterministic.
     """
