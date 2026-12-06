@@ -3,32 +3,30 @@
 ## Current status
 - **Date**: 2026-12-06
 - **Sprint**: 0
-- **Week / Day**: Week 2 — metrics + validate + prereg draft + security
-- **Gate status**: Week 1 founder gate CLOSED. Public harness expanding.
+- **Week / Day**: Week 2 — retrieval hash + five-item sample + validate green
+- **Gate status**: Week 1 founder gate CLOSED. Public harness expanding. Rubric draft present.
 
 ## Small-commit boundary (binding from 2026-12-06)
 - **Direct to main** (after `make test` / local pytest green): `harness/`, `tests/`, `scripts/`, `docs/` (non-metrics), `SECURITY.md`, `PROGRESS.md`.
 - **Branch + PR required**: `reliability-core/`, `docs/metrics.yaml`, `evalset/schema.json`, `scorecard/PREREGISTRATION.md`, `PLAN.md`, any ADR, any file delete, dependency declaration changes, anything in `kouka-private`.
 
-## This run (2026-12-06)
-- E1: expanded `harness/metrics/citation.py` + fixtures/tests (precision, recall, mapping, abstain-excluded, wrong-source, partial, multi-citation, re-mapped).
-- E2: `cost.py` (effective-date price table, API + local-GPU paths) + `latency.py` (p50/p95) + tests.
-- E3: `scripts/validate_evalset.py` import-safe; unit tests for each rule (subset, resolve, placeholder, drafted_by, unanswerable).
-- E4: Draft P1–P4 in PREREGISTRATION.md on branch `week2/prereg-p1-p4-draft` → PR #9 for founder signature Wednesday.
-- E5: `SECURITY.md` committed (credential model, scopes, rotation, revoke).
-- dense_stub = token overlap; real dense embeddings at Week 4 freeze. Not semantic retrieval yet.
-- No gold-set items written. Rubric must exist and validate_evalset pass on a five-item sample first.
+## This run (2026-12-06 late)
+- Added `compute_retriever_config_hash()` to `reliability-core/retrieval.py` (Handoff 2.2 skeleton; hashes public stub yaml deterministically).
+- Extended `tests/test_retrieval.py` with hash determinism + 5 known queries (Handoff 2.3) on public fixtures.
+- Created `evalset/five_item_sample.jsonl` (5 illustrative items from rubric draft examples; public_dev split, not gold).
+- `python scripts/validate_evalset.py` now reports 9 items, 0 schema errors, OK:9 (anchor map skipped in public).
+- No private data touched. No gold items authored.
 
 ## Next steps
-1. **Founder F1 (critical path):** rubric + worked examples — draft this weekend / Monday morning.
+1. **Founder F1:** review/sign rubric draft (`docs/founder/RUBRIC_DRAFT_2026-12-06.md`) — still critical path for real gold-set.
 2. **Founder F2:** sign P1–P4 on PR #9 by Wednesday.
-3. **Founder F3:** send second expert contract today; signed by Thursday.
-4. Engineer: after rubric lands, build five-item sample → validate_evalset green → only then gold-set support (IDs/codes).
-5. Expand 2.1–2.3 retrieval wiring; 2.5 adapters; 2.6 runner polish.
+3. **Founder F3:** second expert contract (target Thursday).
+4. Engineer: open PR for reliability-core changes (hash + tests); after founder rubric sign-off, support gold-set validation (IDs/codes only).
+5. Continue 2.5 adapters / 2.6 runner polish; seal tooling skeleton in private.
 
 ## Blockers
-- Rubric absent → no gold-set authoring.
-- kouka-private accessible via PAT; connected GitHub tools still lack private scope.
+- Rubric still draft (not founder-signed) → no private gold authoring.
+- kouka-private accessible via PAT.
 
 ## Gate notes
-- Denylist enforced. Training isolation intact. Method naming matches implementation (weighted blend).
+- Denylist enforced. Training isolation intact. Method naming matches implementation (weighted blend). Five-item sample validates clean.
