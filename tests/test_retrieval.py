@@ -61,3 +61,14 @@ def test_five_known_queries_top8() -> None:
         hits = r.retrieve(query)
         ids = [h["id"] for h in hits]
         assert expected_id in ids, f"query={query!r} expected {expected_id} in {ids}"
+
+
+def test_retriever_config_hash_stable() -> None:
+    """Handoff 2.2: hash of public stub config is deterministic and non-empty."""
+    from retrieval import compute_retriever_config_hash  # type: ignore[import]
+
+    h1 = compute_retriever_config_hash()
+    h2 = compute_retriever_config_hash()
+    assert h1 == h2
+    assert len(h1) == 64
+    assert h1 != "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"  # empty

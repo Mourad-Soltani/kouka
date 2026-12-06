@@ -129,3 +129,19 @@ def retrieve(query: str, top_k: int = 8) -> list[dict[str, Any]]:
     raise NotImplementedError(
         "Construct HybridRetriever with passages. Private index lives in kouka-private."
     )
+
+
+def compute_retriever_config_hash(config_path: str | Path | None = None) -> str:
+    """Compute SHA-256 of the canonical retriever config (Handoff 2.2).
+
+    Until Week 4 freeze this hashes the public stub docs/retriever_config.yaml.
+    Deterministic. Full hash will include embedding revision + index build hash + corpus_version at freeze.
+    """
+    import hashlib
+    from pathlib import Path
+
+    if config_path is None:
+        config_path = Path(__file__).resolve().parents[1] / "docs" / "retriever_config.yaml"
+    p = Path(config_path)
+    content = p.read_bytes() if p.exists() else b""
+    return hashlib.sha256(content).hexdigest()
