@@ -19,6 +19,21 @@ from harness.adapters.anthropic_adapter import AnthropicAdapter
 from harness.adapters.openai_adapter import OpenAIAdapter
 
 
+
+# Public retrieval for C2 (Handoff 2.1 / 2.3)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reliability-core"))
+try:
+    from retrieval import HybridRetriever  # type: ignore
+    PUBLIC_FIXTURES = [
+        {"id": "geo-facts#capitals", "text": "Paris is the capital of France. Berlin is the capital of Germany."},
+        {"id": "geo-facts#rivers", "text": "The Seine runs through Paris. The Spree runs through Berlin."},
+        {"id": "unrelated#weather", "text": "It was rainy in London yesterday."},
+        {"id": "geo-facts#europe", "text": "France is in Europe. Germany is in Europe."},
+        {"id": "law#bank", "text": "A national bank is chartered by the federal government."},
+    ]
+    _PUBLIC_RETRIEVER = HybridRetriever(PUBLIC_FIXTURES, top_k=8)
+except Exception:  # pragma: no cover
+    _PUBLIC_RETRIEVER = None
 def verify_retriever_seal(
     seal: dict[str, Any], config_path: Path = Path("docs/retriever_config.yaml")
 ) -> tuple[bool, str]:
@@ -149,10 +164,9 @@ def run_matrix(
                 for run_idx in range(matrix_runs):
                     for item in items:
                         passages: list[str] = []
-                        if cond == "c2":
-                            passages = [
-                                "geo-facts#capitals: Paris is the capital of France. Berlin is the capital of Germany."
-                            ]
+                        if cond == "c2" and _PUBLIC_RETRIEVER is not None:
+                            hits = _PUBLIC_RETRIEVER.retrieve(item.get("question", ""))
+                            passages = [f"{h['id']}: {h['text']}" for h in hits[:3]]
                         resp = _gen(adapter, item.get("question", ""), passages)
                         adapter_label = "openai-stub" if model_key == "m1" else "anthropic-stub"
                         rows.append(
@@ -167,10 +181,9 @@ def run_matrix(
     for run_idx in range(runs):
         for item in items:
             passages = []
-            if condition == "c2":
-                passages = [
-                    "geo-facts#capitals: Paris is the capital of France. Berlin is the capital of Germany."
-                ]
+            if condition == "c2" and _PUBLIC_RETRIEVER is not None:
+                hits = _PUBLIC_RETRIEVER.retrieve(item.get("question", ""))
+                passages = [f"{h['id']}: {h['text']}" for h in hits[:3]]
             resp = _gen(adapter, item.get("question", ""), passages)
             adapter_label = "openai-stub" if use_stub else "openai"
             rows.append(

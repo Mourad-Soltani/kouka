@@ -12,7 +12,21 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter
+from pathlib import Path
 from typing import Any
+
+import hashlib
+
+def compute_retriever_config_hash(config_path: Path | str = "docs/retriever_config.yaml") -> str:
+    """Handoff 2.2 stub: SHA-256 of the canonical config file.
+
+    Rebuild of the same file reproduces the hash. Embedding model revision and
+    index-build hash will be folded in at Week 4 freeze (see ADR-006).
+    """
+    path = Path(config_path)
+    if not path.exists():
+        return "missing"
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 _TOKEN = re.compile(r"[a-z0-9]+", re.I)

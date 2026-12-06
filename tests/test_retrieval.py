@@ -61,3 +61,13 @@ def test_five_known_queries_top8() -> None:
         hits = r.retrieve(query)
         ids = [h["id"] for h in hits]
         assert expected_id in ids, f"query={query!r} expected {expected_id} in {ids}"
+
+
+def test_config_hash_deterministic() -> None:
+    """Handoff 2.2 stub: config hash is stable."""
+    from retrieval import compute_retriever_config_hash  # type: ignore
+    h1 = compute_retriever_config_hash()
+    h2 = compute_retriever_config_hash()
+    assert h1 == h2
+    assert len(h1) == 64
+    assert h1 != "missing"
