@@ -31,3 +31,19 @@
 ## Gate notes
 - Denylist enforced. Training isolation intact. Method naming matches implementation (weighted blend).
 - Dual repos exist; private corpus-frozen tagged on starter public-domain set.
+
+
+## This run (2026-12-06 continued)
+- Implemented Handoff 2.1 RRF fusion in reliability-core/retrieval.py (weighted BM25 0.4 / dense-stub 0.6, RRF k=60).
+- Updated tests/test_retrieval.py: deterministic RRF, weights, and 5 known queries (2.3 acceptance) all pass.
+- Dense remains token-overlap stub until Week 4 freeze / real embeddings.
+- No private gold items authored. Rubric still draft pending founder acceptance.
+
+## Next steps (updated)
+1. Founder F1 (critical path): accept/finalize rubric + worked examples.
+2. Founder F2/F3: second expert contract.
+3. Engineer: gold-set validation scaffolding (IDs/codes only once items exist); continue adapters/runner polish; prepare real dense embedding pin for Week 4.
+4. Private: license fields updated to public-domain-by-statute (founder attestation).
+
+## Blockers
+- Rubric formal acceptance → no gold-set authoring.

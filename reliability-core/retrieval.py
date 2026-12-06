@@ -1,9 +1,9 @@
-"""Public hybrid retrieval skeleton (Handoff 2.1).
+"""Public hybrid retrieval (Handoff 2.1).
 
-Weighted blend: BM25 0.4 / dense-stub 0.6 per ENGINEERING_HANDOFF §3 and docs/retriever_config.yaml.
+Hybrid BM25 (weight 0.4) + dense-stub (weight 0.6) fused with Reciprocal Rank Fusion (k=60).
 In-memory index only; public fixtures / tests. Private corpus stays in kouka-private.
-Dense is a deterministic stub (token overlap) until Week 4 freeze — not semantic retrieval yet.
-This is a weighted score blend, not Reciprocal Rank Fusion (RRF).
+Dense is a deterministic stub (token overlap) until Week 4 freeze — not semantic embeddings yet.
+Index build is deterministic given fixed passages and seed-free scoring.
 """
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from typing import Any
 
 
 _TOKEN = re.compile(r"[a-z0-9]+", re.I)
+RRF_K = 60
 
 
 def _tokens(text: str) -> list[str]:
@@ -21,10 +22,11 @@ def _tokens(text: str) -> list[str]:
 
 
 class HybridRetriever:
-    """Minimal hybrid retriever for public fixtures.
+    """Hybrid retriever for public fixtures and tests.
 
-    Weighted blend of BM25 and dense-stub scores (bm25_weight=0.4, dense_weight=0.6).
-    Not RRF — ranks are not fused via reciprocal ranks; raw scores are linearly combined.
+    BM25 and dense-stub scores are ranked independently, then fused via
+    weighted RRF: score = bm25_weight / (RRF_K + bm25_rank) + dense_weight / (RRF_K + dense_rank).
+    Ranks are 1-based. Deterministic.
     """
 
     def __init__(
@@ -33,10 +35,12 @@ class HybridRetriever:
         bm25_weight: float = 0.4,
         dense_weight: float = 0.6,
         top_k: int = 8,
+        rrf_k: int = RRF_K,
     ) -> None:
         self.bm25_weight = bm25_weight
         self.dense_weight = dense_weight
         self.top_k = top_k
+        self.rrf_k = rrf_k
         self.passages: list[dict[str, Any]] = passages or []
         self._tf: list[Counter[str]] = []
         self._df: Counter[str] = Counter()
@@ -88,16 +92,27 @@ class HybridRetriever:
             return []
         k = top_k or self.top_k
         q_tokens = _tokens(query)
-        scored: list[tuple[float, int]] = []
-        for i in range(len(self.passages)):
-            bm = self._bm25(q_tokens, i)
-            de = self._dense_stub(q_tokens, i)
-            # Weighted blend of raw scores (not RRF)
-            score = self.bm25_weight * bm + self.dense_weight * de
-            scored.append((score, i))
-        scored.sort(key=lambda x: x[0], reverse=True)
+        n = len(self.passages)
+
+        bm_scores = [(self._bm25(q_tokens, i), i) for i in range(n)]
+        de_scores = [(self._dense_stub(q_tokens, i), i) for i in range(n)]
+        bm_scores.sort(key=lambda x: x[0], reverse=True)
+        de_scores.sort(key=lambda x: x[0], reverse=True)
+
+        bm_rank = {idx: rank for rank, (_, idx) in enumerate(bm_scores, 1)}
+        de_rank = {idx: rank for rank, (_, idx) in enumerate(de_scores, 1)}
+
+        fused: list[tuple[float, int]] = []
+        for i in range(n):
+            rrf = (
+                self.bm25_weight / (self.rrf_k + bm_rank[i])
+                + self.dense_weight / (self.rrf_k + de_rank[i])
+            )
+            fused.append((rrf, i))
+        fused.sort(key=lambda x: x[0], reverse=True)
+
         out: list[dict[str, Any]] = []
-        for score, i in scored[:k]:
+        for score, i in fused[:k]:
             p = dict(self.passages[i])
             p["score"] = float(score)
             out.append(p)
@@ -110,6 +125,5 @@ def retrieve(query: str, top_k: int = 8) -> list[dict[str, Any]]:
     Public fixtures use HybridRetriever(...).retrieve directly.
     """
     raise NotImplementedError(
-        "Week 2 skeleton: construct HybridRetriever with public passages. "
-        "Private index lives in kouka-private."
+        "Construct HybridRetriever with passages. Private index lives in kouka-private."
     )
