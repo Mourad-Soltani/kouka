@@ -24,8 +24,8 @@ Rejection rate target: ≤ 15%, all logged.
 
 ## Notes
 
-- Schema validation: pending
-- Citation resolution check: pending
-- Stratification (public_dev): pending
+- Schema validation: five-item sample (`evalset/five_item_sample.jsonl`) added 2026-12-06 matching rubric draft worked examples; run `python scripts/validate_evalset.py` to confirm (scaffold citations, no real anchor_map yet).
+- Citation resolution check: pending real corpus anchors.
+- Stratification (public_dev): pending.
 
 This file is a Week 1 template. Full entries added during Week 2 gold-set work.
