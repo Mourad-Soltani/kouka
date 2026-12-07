@@ -279,6 +279,12 @@ def main() -> int:
         if "ok" in msg:
             print(f"[kouka] {msg}")
 
+    # Handoff 2.8: refuse to load private_gold / private paths unless --mode=final with verified seal
+    if "private" in args.evalset.lower() or args.evalset == "private_gold":
+        if args.mode != "final" or not args.seal:
+            print("[kouka] REFUSE: private_gold / private paths require --mode=final with verified seal", file=sys.stderr)
+            return 2
+
     items = load_items(args.evalset)
     if not items:
         print(f"[kouka] no items found for evalset={args.evalset}", file=sys.stderr)

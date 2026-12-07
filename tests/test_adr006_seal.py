@@ -47,3 +47,17 @@ def test_subprocess_refuse_mismatch(tmp_path):
     # ADR-006 pure path is covered by unit tests above.
     assert result.returncode == 2
     assert "REFUSE" in result.stderr or "mismatch" in result.stdout
+
+
+def test_subprocess_refuse_private_without_seal(tmp_path):
+    """Handoff 2.8: refuse private_gold load unless final mode + verified seal."""
+    result = subprocess.run(
+        [
+            sys.executable, "-m", "harness.runner",
+            "--mode=smoke", "--evalset=private_gold", "--models=m1", "--condition=c1",
+        ],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    assert result.returncode == 2
+    assert "REFUSE" in result.stderr
+    assert "private" in result.stderr.lower()
