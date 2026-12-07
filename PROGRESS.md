@@ -30,3 +30,14 @@
 - Denylist enforced. No private_gold text in public repo.
 - dense_stub / fusion per ADR-007. Config hash stub live; full freeze hash at Week 4.
 - Seal tooling skeleton now present; full seal (including private artifacts) lands with freeze in Week 7.
+
+## This run (evening engineering 2026-12-07)
+- Wired full `verify_manifest` from scripts/verify_seal.py into `harness/runner.py` for `--mode=final` / `--seal`.
+- Runner now refuses on any file mismatch or missing sealed file (beyond the previous ADR-006 retriever-only check).
+- No private data committed. Seal skeleton remains public-only.
+
+## Next steps (pick up next run)
+1. Founder: send 1.14b package to a named counterparty and record contact. Target signature by 2026-12-11.
+2. Engineer: expand metrics unit tests (2.7) covering citation, correctness, abstention on hand-scored fixtures; add private_gold decrypt refusal stub in private repo if authorized.
+3. Confirm private-repo PAT still valid; rotate if exposed.
+4. No Week 3 baselines until integrity checklist green.

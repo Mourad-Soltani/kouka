@@ -257,6 +257,21 @@ def main() -> int:
             print(f"[kouka] seal not found: {seal_path}", file=sys.stderr)
             return 2
         seal = json.loads(seal_path.read_text())
+        # Full file-manifest verification (Handoff 2.8)
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+        try:
+            from verify_seal import verify_manifest  # type: ignore
+            ok_full, msgs = verify_manifest(seal)
+            for m in msgs:
+                print(f"[kouka] seal {m}")
+            if not ok_full:
+                print("[kouka] REFUSE: full seal verification failed", file=sys.stderr)
+                return 2
+            print("[kouka] full seal OK")
+        except ImportError as e:
+            print(f"[kouka] verify_seal import failed: {e}", file=sys.stderr)
+            return 2
+        # Keep ADR-006 retriever check as additional
         ok, msg = verify_retriever_seal(seal)
         if not ok:
             print(f"[kouka] {msg}", file=sys.stderr)
