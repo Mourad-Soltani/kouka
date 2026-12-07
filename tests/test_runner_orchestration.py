@@ -60,3 +60,12 @@ def test_build_scores_payload_single_path():
     assert payload["full_matrix"] is False
     assert "Week 1 smoke path" in payload["note"]
     assert payload["n_rows"] == 0
+
+
+def test_interleaved_order_deterministic():
+    from harness.runner import interleaved_order
+    order1 = interleaved_order(["c1", "c2"], ["i1", "i2"], 2, seed=42)
+    order2 = interleaved_order(["c1", "c2"], ["i1", "i2"], 2, seed=42)
+    assert order1 == order2
+    assert len(order1) == 8
+    assert all(isinstance(t, tuple) and len(t) == 3 for t in order1)

@@ -34,6 +34,24 @@ try:
     _PUBLIC_RETRIEVER = HybridRetriever(PUBLIC_FIXTURES, top_k=8)
 except Exception:  # pragma: no cover
     _PUBLIC_RETRIEVER = None
+
+def interleaved_order(configs: list[str], items: list[str], runs: int, seed: int = 42) -> list[tuple[str, str, int]]:
+    """Pure deterministic interleaved order for sealed runs (Handoff 2.6 / 8.2).
+
+    Returns list of (config, item_id, run_idx) in interleaved order.
+    Full implementation used only in --mode=final.
+    """
+    import random
+    rng = random.Random(seed)
+    pairs = [(c, i, r) for c in configs for i in items for r in range(runs)]
+    rng.shuffle(pairs)
+    return pairs
+
+
+def checkpoint_path(out_dir: Path, config: str) -> Path:
+    """Skeleton checkpoint location (Handoff 2.6). Real resume in Week 8."""
+    return out_dir / f"checkpoint_{config}.jsonl"
+
 def verify_retriever_seal(
     seal: dict[str, Any], config_path: Path = Path("docs/retriever_config.yaml")
 ) -> tuple[bool, str]:
