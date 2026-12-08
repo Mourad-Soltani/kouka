@@ -106,3 +106,45 @@ def test_placeholder_split_ok_when_flagged():
     )
     assert "PLACEHOLDER_LEAK_INTO_SPLIT" not in codes
     assert "MISSING_DRAFTED_BY" not in codes or True  # drafted_by present
+
+
+def test_jaccard_identical():
+    a = mod._tokens("what is the capital of france")
+    b = mod._tokens("what is the capital of france")
+    assert mod.jaccard(a, b) == 1.0
+
+
+def test_jaccard_disjoint():
+    a = mod._tokens("apple banana")
+    b = mod._tokens("cherry date")
+    assert mod.jaccard(a, b) == 0.0
+
+
+def test_jaccard_partial():
+    a = mod._tokens("what is the capital of france")
+    b = mod._tokens("what is the capital of germany")
+    # tokens: what,is,the,capital,of,france vs what,is,the,capital,of,germany
+    # intersection 5, union 7 → ~0.71
+    sim = mod.jaccard(a, b)
+    assert 0.70 <= sim <= 0.72
+
+
+def test_find_near_duplicates_flags_high_sim():
+    items = [
+        {"id": "id-a", "question": "What is the capital of France?"},
+        {"id": "id-b", "question": "What is the capital of France today?"},  # high overlap
+        {"id": "id-c", "question": "How many planets are in the solar system?"},
+    ]
+    pairs = mod.find_near_duplicates(items)
+    flagged = {(p[0], p[1]) for p in pairs}
+    assert ("id-a", "id-b") in flagged or ("id-b", "id-a") in flagged
+    assert not any("id-c" in (p[0], p[1]) for p in pairs)
+
+
+def test_find_near_duplicates_no_flag_low_sim():
+    items = [
+        {"id": "id-x", "question": "Define photosynthesis."},
+        {"id": "id-y", "question": "Explain quantum entanglement."},
+    ]
+    pairs = mod.find_near_duplicates(items)
+    assert pairs == []
