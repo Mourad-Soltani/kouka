@@ -43,3 +43,22 @@ def test_anthropic_stub_ok():
     a = AnthropicAdapter(stub=True, mode="smoke")
     r = a.generate("What is the capital of France?")
     assert r.parse_status == "ok"
+
+
+def test_openai_empty_question_and_passages():
+    """Edge: empty question and empty passages still return schema-valid response."""
+    a = OpenAIAdapter(stub=True, mode="smoke")
+    r = a.generate("", [])
+    assert r.parse_status == "ok"
+    assert isinstance(r.text, str)
+    assert r.tokens_in >= 0
+
+
+def test_openai_zdr_header_stub():
+    """ZDR header construction when flag is set (stub path)."""
+    a = OpenAIAdapter(stub=True, mode="baseline", require_zdr=True)
+    # Force the internal flag for the test
+    a._zdr_configured = True
+    headers = a._zdr_headers()
+    assert a.ZDR_HEADER in headers
+    assert headers[a.ZDR_HEADER] == a.ZDR_VALUE

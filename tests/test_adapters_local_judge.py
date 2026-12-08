@@ -24,3 +24,10 @@ def test_secondary_judge_stub():
     resp = adapter.generate("claim", [])
     assert resp.parse_status == "ok"
     assert resp.params.get("family") == "secondary-fourth"
+
+
+def test_local_qwen_empty_inputs():
+    adapter = LocalQwenAdapter(stub=True)
+    resp = adapter.generate("", [])
+    assert resp.parse_status == "ok"
+    assert resp.text is not None
