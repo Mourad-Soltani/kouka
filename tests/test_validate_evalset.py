@@ -131,20 +131,24 @@ def test_jaccard_partial():
 
 def test_find_near_duplicates_flags_high_sim():
     items = [
-        {"id": "id-a", "question": "What is the capital of France?"},
-        {"id": "id-b", "question": "What is the capital of France today?"},  # high overlap
-        {"id": "id-c", "question": "How many planets are in the solar system?"},
+        {"id": "id-a", "question": "What is the capital of France?", "split": "public_dev"},
+        {"id": "id-b", "question": "What is the capital of France today?", "split": "public_dev"},  # high overlap
+        {"id": "id-c", "question": "How many planets are in the solar system?", "split": "public_dev"},
     ]
     pairs = mod.find_near_duplicates(items)
     flagged = {(p[0], p[1]) for p in pairs}
     assert ("id-a", "id-b") in flagged or ("id-b", "id-a") in flagged
     assert not any("id-c" in (p[0], p[1]) for p in pairs)
+    # same split → not cross
+    for p in pairs:
+        if set(p[:2]) == {"id-a", "id-b"}:
+            assert p[3] is False
 
 
 def test_find_near_duplicates_no_flag_low_sim():
     items = [
-        {"id": "id-x", "question": "Define photosynthesis."},
-        {"id": "id-y", "question": "Explain quantum entanglement."},
+        {"id": "id-x", "question": "Define photosynthesis.", "split": "public_dev"},
+        {"id": "id-y", "question": "Explain quantum entanglement.", "split": "calibration"},
     ]
     pairs = mod.find_near_duplicates(items)
     assert pairs == []
@@ -152,21 +156,38 @@ def test_find_near_duplicates_no_flag_low_sim():
 
 def test_find_near_duplicates_empty_questions():
     items = [
-        {"id": "empty-a", "question": ""},
-        {"id": "empty-b", "question": ""},
-        {"id": "normal", "question": "What is X?"},
+        {"id": "empty-a", "question": "", "split": "public_dev"},
+        {"id": "empty-b", "question": "", "split": "calibration"},
+        {"id": "normal", "question": "What is X?", "split": "public_dev"},
     ]
     pairs = mod.find_near_duplicates(items)
     # empty tokens: jaccard of two empties is 1.0 per definition
     flagged = {(p[0], p[1]) for p in pairs}
     assert ("empty-a", "empty-b") in flagged or ("empty-b", "empty-a") in flagged
+    # different splits → cross
+    for p in pairs:
+        if set(p[:2]) == {"empty-a", "empty-b"}:
+            assert p[3] is True
 
 
 def test_find_near_duplicates_threshold_boundary():
     # Exactly at or just below 0.75 should not flag if < 
     items = [
-        {"id": "a", "question": "one two three four"},
-        {"id": "b", "question": "one two three five"},  # 3/5 = 0.6 < 0.75
+        {"id": "a", "question": "one two three four", "split": "public_dev"},
+        {"id": "b", "question": "one two three five", "split": "public_dev"},  # 3/5 = 0.6 < 0.75
     ]
     pairs = mod.find_near_duplicates(items)
     assert pairs == []
+
+
+def test_find_near_duplicates_cross_split_tagged():
+    items = [
+        {"id": "same-a", "question": "identical question text here", "split": "public_dev"},
+        {"id": "same-b", "question": "identical question text here", "split": "private_gold"},
+        {"id": "same-c", "question": "identical question text here", "split": "public_dev"},
+    ]
+    pairs = mod.find_near_duplicates(items)
+    cross = [p for p in pairs if p[3]]
+    within = [p for p in pairs if not p[3]]
+    assert len(cross) == 2  # a-b and b-c
+    assert len(within) == 1  # a-c

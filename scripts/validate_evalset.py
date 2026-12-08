@@ -80,18 +80,30 @@ def jaccard(a: set[str], b: set[str]) -> float:
     return inter / union if union else 0.0
 
 
-def find_near_duplicates(items: list[dict]) -> list[tuple[str, str, float]]:
-    """Flag pairs with Jaccard >= threshold. Returns (id1, id2, score). IDs only."""
+def find_near_duplicates(items: list[dict]) -> list[tuple[str, str, float, bool]]:
+    """Flag pairs with Jaccard >= threshold.
+
+    Returns (id1, id2, score, is_cross_split). IDs only.
+    is_cross_split True when the two items have different non-empty split values.
+    """
     pairs = []
     n = len(items)
-    toks = [(item.get("id", f"<missing-{i}>"), _tokens(item.get("question", ""))) for i, item in enumerate(items)]
+    toks = [
+        (
+            item.get("id", f"<missing-{i}>"),
+            _tokens(item.get("question", "")),
+            item.get("split") or "",
+        )
+        for i, item in enumerate(items)
+    ]
     for i in range(n):
-        id1, t1 = toks[i]
+        id1, t1, s1 = toks[i]
         for j in range(i + 1, n):
-            id2, t2 = toks[j]
+            id2, t2, s2 = toks[j]
             sim = jaccard(t1, t2)
             if sim >= NEAR_DUP_JACCARD:
-                pairs.append((id1, id2, sim))
+                cross = bool(s1 and s2 and s1 != s2)
+                pairs.append((id1, id2, sim, cross))
     return pairs
 
 
@@ -202,9 +214,16 @@ def main() -> int:
     near_dups = find_near_duplicates(items_only)
     if near_dups:
         print(f"\nNear-duplicate flags (Jaccard >= {NEAR_DUP_JACCARD}, for human resolution):")
-        for id1, id2, sim in near_dups:
-            print(f"  {id1} <-> {id2} (sim={sim:.2f})")
+        cross_count = 0
+        for id1, id2, sim, cross in near_dups:
+            tag = "CROSS-SPLIT" if cross else "within-split"
+            if cross:
+                cross_count += 1
+            print(f"  {id1} <-> {id2} (sim={sim:.2f}, {tag})")
         rule_counter["NEAR_DUP_FLAG"] = len(near_dups)
+        if cross_count:
+            rule_counter["NEAR_DUP_CROSS_SPLIT"] = cross_count
+            print(f"  (of which {cross_count} cross-split — higher priority for resolution)")
     else:
         print("\nNo near-duplicate pairs flagged.")
 
