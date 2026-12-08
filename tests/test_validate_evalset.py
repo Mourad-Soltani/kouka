@@ -148,3 +148,25 @@ def test_find_near_duplicates_no_flag_low_sim():
     ]
     pairs = mod.find_near_duplicates(items)
     assert pairs == []
+
+
+def test_find_near_duplicates_empty_questions():
+    items = [
+        {"id": "empty-a", "question": ""},
+        {"id": "empty-b", "question": ""},
+        {"id": "normal", "question": "What is X?"},
+    ]
+    pairs = mod.find_near_duplicates(items)
+    # empty tokens: jaccard of two empties is 1.0 per definition
+    flagged = {(p[0], p[1]) for p in pairs}
+    assert ("empty-a", "empty-b") in flagged or ("empty-b", "empty-a") in flagged
+
+
+def test_find_near_duplicates_threshold_boundary():
+    # Exactly at or just below 0.75 should not flag if < 
+    items = [
+        {"id": "a", "question": "one two three four"},
+        {"id": "b", "question": "one two three five"},  # 3/5 = 0.6 < 0.75
+    ]
+    pairs = mod.find_near_duplicates(items)
+    assert pairs == []
