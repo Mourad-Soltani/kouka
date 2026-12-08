@@ -3,11 +3,12 @@
 
 Engineer validation path for Weeks 2–3. Never prints answer text for private items.
 Rules: schema, required ⊆ acceptable, citation resolve (when anchor_map present),
-placeholder excluded from real splits, drafted_by populated.
+placeholder excluded from real splits, drafted_by populated, near-duplicate flagging.
 """
 from __future__ import annotations
 
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -24,6 +25,9 @@ ANCHOR_MAP_CANDIDATES = [
     ROOT / "corpus" / "anchor_map.json",
     ROOT / "evalset" / "anchor_map.json",
 ]
+
+_TOKEN = re.compile(r"[a-z0-9]+", re.I)
+NEAR_DUP_JACCARD = 0.75  # proxy until embedding cosine 0.90 lands (Week 4+)
 
 
 def load_schema() -> dict:
@@ -62,6 +66,33 @@ def load_anchor_map() -> set[str] | None:
                 return set(anchors)
             return set()
     return None  # no map yet — skip resolve checks
+
+
+def _tokens(text: str) -> set[str]:
+    return set(_TOKEN.findall(text.lower()))
+
+
+def jaccard(a: set[str], b: set[str]) -> float:
+    if not a and not b:
+        return 1.0
+    inter = len(a & b)
+    union = len(a | b)
+    return inter / union if union else 0.0
+
+
+def find_near_duplicates(items: list[dict]) -> list[tuple[str, str, float]]:
+    """Flag pairs with Jaccard >= threshold. Returns (id1, id2, score). IDs only."""
+    pairs = []
+    n = len(items)
+    toks = [(item.get("id", f"<missing-{i}>"), _tokens(item.get("question", ""))) for i, item in enumerate(items)]
+    for i in range(n):
+        id1, t1 = toks[i]
+        for j in range(i + 1, n):
+            id2, t2 = toks[j]
+            sim = jaccard(t1, t2)
+            if sim >= NEAR_DUP_JACCARD:
+                pairs.append((id1, id2, sim))
+    return pairs
 
 
 def check_rules(item: dict, anchors: set[str] | None) -> list[str]:
@@ -135,10 +166,12 @@ def main() -> int:
     ids: list[str] = []
     schema_errors = 0
     rule_counter: Counter[str] = Counter()
+    items_only = []
 
     for path, item in all_items:
         item_id = item.get("id", "<missing>")
         ids.append(item_id)
+        items_only.append(item)
 
         errs = list(validator.iter_errors(item))
         if errs:
@@ -165,6 +198,16 @@ def main() -> int:
     else:
         print(f"Anchor map: {len(anchors)} keys")
 
+    # Near-duplicate flagging (proxy Jaccard; real embedding cosine later)
+    near_dups = find_near_duplicates(items_only)
+    if near_dups:
+        print(f"\nNear-duplicate flags (Jaccard >= {NEAR_DUP_JACCARD}, for human resolution):")
+        for id1, id2, sim in near_dups:
+            print(f"  {id1} <-> {id2} (sim={sim:.2f})")
+        rule_counter["NEAR_DUP_FLAG"] = len(near_dups)
+    else:
+        print("\nNo near-duplicate pairs flagged.")
+
     print("\nRule-code histogram:")
     for code, count in sorted(rule_counter.items()):
         print(f"  {code}: {count}")
@@ -173,7 +216,7 @@ def main() -> int:
     if unique_ids != len(ids):
         print("ERROR: duplicate item IDs detected", file=sys.stderr)
         exit_code = 1
-    if schema_errors or (rule_counter.total() > rule_counter.get("OK", 0)):
+    if schema_errors or (rule_counter.total() > rule_counter.get("OK", 0) + rule_counter.get("NEAR_DUP_FLAG", 0)):
         exit_code = 1
 
     if exit_code == 0:
