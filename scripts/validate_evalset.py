@@ -27,7 +27,8 @@ ANCHOR_MAP_CANDIDATES = [
 ]
 
 _TOKEN = re.compile(r"[a-z0-9]+", re.I)
-NEAR_DUP_JACCARD = 0.75  # proxy until embedding cosine 0.90 lands (Week 4+)
+NEAR_DUP_JACCARD = 0.75  # lexical proxy
+NEAR_DUP_COSINE = 0.90   # bag-of-words cosine stub for embedding cosine (Handoff § near-dup)
 
 
 def load_schema() -> dict:
@@ -80,11 +81,26 @@ def jaccard(a: set[str], b: set[str]) -> float:
     return inter / union if union else 0.0
 
 
-def find_near_duplicates(items: list[dict]) -> list[tuple[str, str, float, bool]]:
-    """Flag pairs with Jaccard >= threshold.
+def bow_cosine(a: set[str], b: set[str]) -> float:
+    """Deterministic bag-of-words cosine (embedding cosine stub).
 
-    Returns (id1, id2, score, is_cross_split). IDs only.
-    is_cross_split True when the two items have different non-empty split values.
+    Treats each unique token as a binary dimension. Returns 0.0–1.0.
+    Used as a proxy until a real embedding model is frozen (Week 4+).
+    """
+    if not a and not b:
+        return 1.0
+    if not a or not b:
+        return 0.0
+    inter = len(a & b)
+    # binary vectors: |a| = sqrt(|a|), |b| = sqrt(|b|)
+    return inter / (len(a) ** 0.5 * len(b) ** 0.5)
+
+
+def find_near_duplicates(items: list[dict]) -> list[tuple[str, str, float, bool, str]]:
+    """Flag pairs with Jaccard >= 0.75 or BoW-cosine >= 0.90.
+
+    Returns (id1, id2, score, is_cross_split, method).
+    method is 'jaccard' or 'cosine'. IDs only.
     """
     pairs = []
     n = len(items)
@@ -100,10 +116,13 @@ def find_near_duplicates(items: list[dict]) -> list[tuple[str, str, float, bool]
         id1, t1, s1 = toks[i]
         for j in range(i + 1, n):
             id2, t2, s2 = toks[j]
-            sim = jaccard(t1, t2)
-            if sim >= NEAR_DUP_JACCARD:
-                cross = bool(s1 and s2 and s1 != s2)
-                pairs.append((id1, id2, sim, cross))
+            j_sim = jaccard(t1, t2)
+            c_sim = bow_cosine(t1, t2)
+            cross = bool(s1 and s2 and s1 != s2)
+            if j_sim >= NEAR_DUP_JACCARD:
+                pairs.append((id1, id2, j_sim, cross, "jaccard"))
+            elif c_sim >= NEAR_DUP_COSINE:
+                pairs.append((id1, id2, c_sim, cross, "cosine"))
     return pairs
 
 
@@ -210,16 +229,16 @@ def main() -> int:
     else:
         print(f"Anchor map: {len(anchors)} keys")
 
-    # Near-duplicate flagging (proxy Jaccard; real embedding cosine later)
+    # Near-duplicate flagging (Jaccard proxy + BoW cosine stub)
     near_dups = find_near_duplicates(items_only)
     if near_dups:
-        print(f"\nNear-duplicate flags (Jaccard >= {NEAR_DUP_JACCARD}, for human resolution):")
+        print(f"\nNear-duplicate flags (Jaccard>={NEAR_DUP_JACCARD} or cosine>={NEAR_DUP_COSINE}, for human resolution):")
         cross_count = 0
-        for id1, id2, sim, cross in near_dups:
+        for id1, id2, sim, cross, method in near_dups:
             tag = "CROSS-SPLIT" if cross else "within-split"
             if cross:
                 cross_count += 1
-            print(f"  {id1} <-> {id2} (sim={sim:.2f}, {tag})")
+            print(f"  {id1} <-> {id2} (sim={sim:.2f}, {method}, {tag})")
         rule_counter["NEAR_DUP_FLAG"] = len(near_dups)
         if cross_count:
             rule_counter["NEAR_DUP_CROSS_SPLIT"] = cross_count

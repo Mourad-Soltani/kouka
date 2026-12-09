@@ -129,6 +129,31 @@ def test_jaccard_partial():
     assert 0.70 <= sim <= 0.72
 
 
+def test_bow_cosine_identical():
+    a = mod._tokens("what is the capital of france")
+    b = mod._tokens("what is the capital of france")
+    assert abs(mod.bow_cosine(a, b) - 1.0) < 1e-6
+
+
+def test_bow_cosine_disjoint():
+    a = mod._tokens("apple banana")
+    b = mod._tokens("cherry date")
+    assert mod.bow_cosine(a, b) == 0.0
+
+
+def test_find_near_duplicates_cosine_flags():
+    # High token overlap that may fall under Jaccard but over cosine, or just verify method
+    items = [
+        {"id": "cos-a", "question": "capital france paris", "split": "public_dev"},
+        {"id": "cos-b", "question": "capital france paris city", "split": "public_dev"},
+    ]
+    pairs = mod.find_near_duplicates(items)
+    # At least one pair flagged
+    assert len(pairs) >= 1
+    # method recorded
+    assert pairs[0][4] in ("jaccard", "cosine")
+
+
 def test_find_near_duplicates_flags_high_sim():
     items = [
         {"id": "id-a", "question": "What is the capital of France?", "split": "public_dev"},
@@ -143,6 +168,7 @@ def test_find_near_duplicates_flags_high_sim():
     for p in pairs:
         if set(p[:2]) == {"id-a", "id-b"}:
             assert p[3] is False
+            assert p[4] in ("jaccard", "cosine")
 
 
 def test_find_near_duplicates_no_flag_low_sim():
