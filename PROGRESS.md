@@ -3,15 +3,15 @@
 ## Current status
 - **Date**: 2026-12-09
 - **Sprint**: 0
-- **Week / Day**: Week 2 — evening close, public sample expanded to 25 items
-- **Gate status**: Week 1 CLOSED. F1 rubric accepted. F2 P1–P4 signed. Public sample expanded to 25 items; validate_evalset green on rules (schema 0 errors, unique IDs). Seal tooling (2.8) + runner --mode=final wire complete and tests green. Private path refuse stub live and tested. 1.14b package ready; outbound send still human-only. Working tree clean. Private repo accessible. Retriever config hash (2.2) on main. Near-dup reports Jaccard or BoW-cosine method.
+- **Week / Day**: Week 2 — evening close, public sample expanded to 30 items
+- **Gate status**: Week 1 CLOSED. F1 rubric accepted. F2 P1–P4 signed. Public sample expanded to 30 items; validate_evalset green on rules (schema 0 errors, unique IDs). Seal tooling (2.8) + runner --mode=final wire complete and tests green. Private path refuse stub live and tested. 1.14b package ready; outbound send still human-only. Working tree clean. Private repo accessible. Retriever config hash (2.2) on main. Near-dup reports Jaccard or BoW-cosine method.
 
 ## Small-commit boundary (binding)
 - **Direct to main** (after tests green): `harness/`, `tests/`, `scripts/`, `docs/` (non-metrics), `SECURITY.md`, `PROGRESS.md`, public `evalset/*.jsonl` samples.
 - **Branch + PR**: `reliability-core/`, `docs/metrics.yaml`, `evalset/schema.json`, `scorecard/PREREGISTRATION.md`, `PLAN.md`, any ADR, deletes, dependency changes, kouka-private.
 
 ## This run (2026-12-09 evening)
-- Expanded `evalset/five_item_sample.jsonl` from 20 to 25 public_dev items with additional chemistry (water formula), astronomy (planets), fictional (Narnia), law (Clean Air Act), and math (sqrt) examples. All public-domain style, deliberately dissimilar.
+- Expanded `evalset/five_item_sample.jsonl` from 25 to 30 public_dev items with additional physics (gravitational constant), fictional (Hogwarts population), geography (Japan capital), science (ethanol boiling point), and chemistry (oxygen atomic number) examples. All public-domain style, deliberately dissimilar.
 - validate_evalset confirms 0 schema errors, unique IDs, expected near-dup flags only against placeholders (CROSS-SPLIT logged).
 - Unit tests for validate_evalset remain green. No private data, no gold text committed.
 
