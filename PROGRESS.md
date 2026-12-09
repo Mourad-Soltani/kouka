@@ -3,15 +3,15 @@
 ## Current status
 - **Date**: 2026-12-09
 - **Sprint**: 0
-- **Week / Day**: Week 2 — mid-morning, public sample expansion to 10 items
-- **Gate status**: Week 1 CLOSED. F1 rubric accepted. F2 P1–P4 signed. Public sample expanded to 10 items; validate_evalset green on rules. Seal tooling (2.8) + runner --mode=final wire complete and tests green. Private path refuse stub live and tested. 1.14b package ready; outbound send still human-only. Working tree clean. Private repo accessible. Retriever config hash (2.2) on main. Near-dup now reports Jaccard or BoW-cosine method.
+- **Week / Day**: Week 2 — mid-morning, public sample further expanded to 13 items
+- **Gate status**: Week 1 CLOSED. F1 rubric accepted. F2 P1–P4 signed. Public sample expanded to 13 items; validate_evalset green on rules. Seal tooling (2.8) + runner --mode=final wire complete and tests green. Private path refuse stub live and tested. 1.14b package ready; outbound send still human-only. Working tree clean. Private repo accessible. Retriever config hash (2.2) on main. Near-dup now reports Jaccard or BoW-cosine method.
 
 ## Small-commit boundary (binding)
 - **Direct to main** (after tests green): `harness/`, `tests/`, `scripts/`, `docs/` (non-metrics), `SECURITY.md`, `PROGRESS.md`, public `evalset/*.jsonl` samples.
 - **Branch + PR**: `reliability-core/`, `docs/metrics.yaml`, `evalset/schema.json`, `scorecard/PREREGISTRATION.md`, `PLAN.md`, any ADR, deletes, dependency changes, kouka-private.
 
 ## This run (2026-12-09 mid-morning)
-- Expanded `evalset/five_item_sample.jsonl` from 7 to 10 public_dev items (added science, fictional, and US law examples; public-domain style only; no private data).
+- Expanded `evalset/five_item_sample.jsonl` from 10 to 13 public_dev items with additional physics, fictional, and chemistry examples (public-domain style only; deliberately dissimilar questions).
 - All 20 validate_evalset unit tests green. No private data, no gold text. IDs/codes only.
 - Near-dup flags against existing placeholders are expected and logged for human resolution.
 
