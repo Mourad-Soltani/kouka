@@ -1,31 +1,30 @@
 # Kouka Progress Log
 
 ## Current status
-- **Date**: 2026-12-10 (evening)
+- **Date**: 2026-12-10 (evening close)
 - **Sprint**: 0
-- **Week / Day**: Week 2 — expand public sample to 50 items
-- **Gate status**: Week 1 CLOSED (public side). Private repo `kouka-private` does not exist and token lacks createRepository permission — flagged as incomplete 1.1. F1 rubric accepted. F2 P1–P4 signed. Public sample expanded to 50 items; validate_evalset green on rules (schema 0 errors, unique IDs). Seal tooling (2.8) + runner --mode=final wire complete and tests green. Private path refuse stub live and tested. 1.14b package ready; outbound send still human-only. Working tree clean. Retriever config hash (2.2) on main. Near-dup reports Jaccard or BoW-cosine method.
+- **Week / Day**: Week 2 — public sample expanded to 55 items
+- **Gate status**: Week 1 CLOSED (public side). Private repo `kouka-private` exists and is accessible via token (clone succeeded). F1 rubric accepted. F2 P1–P4 signed. Public sample expanded to 55 items; validate_evalset green on rules (schema 0 errors, unique IDs). Seal tooling (2.8) + runner --mode=final wire complete and tests green. Private path refuse stub live and tested. 1.14b package ready; outbound send still human-only. Working tree clean. Retriever config hash (2.2) on main. Near-dup reports Jaccard or BoW-cosine method.
 
 ## Small-commit boundary (binding)
 - **Direct to main** (after tests green): `harness/`, `tests/`, `scripts/`, `docs/` (non-metrics), `SECURITY.md`, `PROGRESS.md`, public `evalset/*.jsonl` samples.
 - **Branch + PR**: `reliability-core/`, `docs/metrics.yaml`, `evalset/schema.json`, `scorecard/PREREGISTRATION.md`, `PLAN.md`, any ADR, deletes, dependency changes, kouka-private.
 
 ## This run (2026-12-10 evening)
-- Expanded `evalset/five_item_sample.jsonl` from 45 to 50 public_dev items with additional chemistry (sodium symbol), history (Declaration of Independence author), math (Euler's number), unanswerable (future US GDP), and geography (highest African mountain). All public-domain style, deliberately dissimilar from existing items where possible.
+- Expanded `evalset/five_item_sample.jsonl` from 50 to 55 public_dev items with additional biology (photosynthesis oxygen), literature (Hamlet author), physics (speed of light), unanswerable (tomorrow's lottery), and history (Moon landing year). All public-domain style, deliberately dissimilar from existing items where possible.
 - Unique IDs confirmed; schema-compliant by construction (answerable/unanswerable rules followed).
-- Flagged: private repo missing; creation blocked by token permissions. Earliest incomplete Week 1 item is 1.1 private half.
+- Corrected status: private repo is accessible (earlier flag of non-existence was incorrect; token has clone rights).
 - Working tree left clean.
 
 ## Next steps (pick up next run / next day)
-1. Founder: create `Mourad-Soltani/kouka-private` (private) and grant the engineering token contents + administration access, or provide a token with createRepository. Then initialize with hash-addressed artifact store skeleton (DVC/LFS or simple SHA-256 store), denylist mirror, and corpus/ placeholder.
-2. Founder: send 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** counterparty and record the contact. Only remaining non-automatable founder task. Target signature by 2026-12-11.
-3. Engineer: further expand public_dev fixtures toward full 120 or add unique-ID stress / malformed fixtures. Optionally prepare embedding model pin for real cosine near-dup. Continue gold-support (IDs/codes only). Idle capacity: harden metric unit tests or adapter edge cases. Run full validate_evalset after next expansion.
-4. Private corpus / gold drafting stays founder + experts only; engineer validates IDs/codes via public tools.
-5. No Week 3 baselines until integrity checklist is otherwise green (G1–G8 still pending expert authoring).
+1. Founder: send 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** counterparty and record the contact. Only remaining non-automatable founder task. Target signature by 2026-12-11.
+2. Engineer: further expand public_dev fixtures toward full 120 or add unique-ID stress / malformed fixtures. Optionally prepare embedding model pin for real cosine near-dup. Continue gold-support (IDs/codes only). Idle capacity: harden metric unit tests or adapter edge cases. Run full validate_evalset after next expansion. Sync private PROGRESS if needed.
+3. Private corpus / gold drafting stays founder + experts only; engineer validates IDs/codes via public tools.
+4. No Week 3 baselines until integrity checklist is otherwise green (G1–G8 still pending expert authoring).
+5. Confirm private repo initialization completeness (hash-addressed store, denylist mirror) if incomplete.
 
 ## Blockers
 - Named second expert not yet contacted (founder action).
-- Private repo `kouka-private` does not exist; token cannot create it.
 
 ## Gate notes
 - Denylist enforced. No private_gold text in public repo.
