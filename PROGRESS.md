@@ -1,19 +1,19 @@
 # Kouka Progress Log
 
 ## Current status
-- **Date**: 2026-12-11 (mid-day)
+- **Date**: 2026-12-11 (afternoon)
 - **Sprint**: 0
-- **Week / Day**: Week 2 — public sample expanded to 80 items
-- **Gate status**: Week 1 CLOSED (public side). Private repo `kouka-private` exists and is accessible. F1 rubric accepted. F2 P1–P4 signed. Public sample expanded to 80 items; schema-compliant, unique IDs. Exact near-dup pairs previously resolved. Seal tooling (2.8) + runner --mode=final wire complete and tests green. Private path refuse stub live and tested. 1.14b package ready; outbound send still human-only. Working tree clean. Retriever config hash (2.2) on main. Near-dup reports Jaccard or BoW-cosine method.
+- **Week / Day**: Week 2 — public sample expanded to 90 items
+- **Gate status**: Week 1 CLOSED (public side). Private repo `kouka-private` exists and is accessible. F1 rubric accepted. F2 P1–P4 signed. Public sample expanded to 90 items; schema-compliant, unique IDs. Exact near-dup pairs previously resolved. Seal tooling (2.8) + runner --mode=final wire complete and tests green. Private path refuse stub live and tested. 1.14b package ready; outbound send still human-only. Working tree clean. Retriever config hash (2.2) on main. Near-dup reports Jaccard or BoW-cosine method.
 
 ## Small-commit boundary (binding)
 - **Direct to main** (after tests green): `harness/`, `tests/`, `scripts/`, `docs/` (non-metrics), `SECURITY.md`, `PROGRESS.md`, public `evalset/*.jsonl` samples.
 - **Branch + PR**: `reliability-core/`, `docs/metrics.yaml`, `evalset/schema.json`, `scorecard/PREREGISTRATION.md`, `PLAN.md`, any ADR, deletes, dependency changes, kouka-private.
 
-## This run (2026-12-11 mid-day)
-- Expanded `evalset/five_item_sample.jsonl` from 70 to 80 public_dev items.
-- Added items covering SI unit of current, Pride and Prejudice author, helium protons, water freezing point, future S&P 500 close (unanswerable), Canberra, gold symbol, VE Day year, Narnia capital (fictional unanswerable), largest planet.
-- Mix of answerable (easy/medium) and unanswerable (future_event, fictional_entity).
+## This run (2026-12-11 afternoon)
+- Expanded `evalset/five_item_sample.jsonl` from 80 to 90 public_dev items.
+- Added items covering sodium symbol, 1984 author, Bitcoin future close (unanswerable), Japan capital, carbon protons, Gotham capital (fictional unanswerable), French Revolution year, water boiling point, exact Milky Way star count (unknowable unanswerable), Mona Lisa painter.
+- Mix of answerable (easy/medium) and unanswerable (future_event, fictional_entity, unknowable_precision).
 - All items schema-compliant with unique sequential IDs, public-domain style knowledge, required/acceptable citation patterns.
 - Working tree left clean.
 
@@ -36,4 +36,4 @@
 - Adapter edge cases (empty inputs, ZDR header) covered.
 - Near-duplicate flagging now in validate_evalset.py (lexical Jaccard + BoW cosine stub) + unit-tested.
 - Retriever config hash skeleton (2.2) landed via merge of PR #10.
-- Public sample now at 80 / ~120 target for Week 2 expansion.
+- Public sample now at 90 / ~120 target for Week 2 expansion.
