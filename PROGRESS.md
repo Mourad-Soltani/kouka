@@ -1,30 +1,31 @@
 # Kouka Progress Log
 
 ## Current status
-- **Date**: 2026-12-11 (morning)
+- **Date**: 2026-12-11 (mid-day)
 - **Sprint**: 0
-- **Week / Day**: Week 2 — public sample expanded to 70 items
-- **Gate status**: Week 1 CLOSED (public side). Private repo `kouka-private` exists and is accessible via token (clone succeeded). F1 rubric accepted. F2 P1–P4 signed. Public sample expanded to 70 items; validate_evalset green on rules (schema 0 errors, unique IDs). Exact near-dup pairs resolved (Moon landing, speed-of-light wording). Seal tooling (2.8) + runner --mode=final wire complete and tests green. Private path refuse stub live and tested. 1.14b package ready; outbound send still human-only. Working tree clean. Retriever config hash (2.2) on main. Near-dup reports Jaccard or BoW-cosine method.
+- **Week / Day**: Week 2 — public sample expanded to 80 items
+- **Gate status**: Week 1 CLOSED (public side). Private repo `kouka-private` exists and is accessible. F1 rubric accepted. F2 P1–P4 signed. Public sample expanded to 80 items; schema-compliant, unique IDs. Exact near-dup pairs previously resolved. Seal tooling (2.8) + runner --mode=final wire complete and tests green. Private path refuse stub live and tested. 1.14b package ready; outbound send still human-only. Working tree clean. Retriever config hash (2.2) on main. Near-dup reports Jaccard or BoW-cosine method.
 
 ## Small-commit boundary (binding)
 - **Direct to main** (after tests green): `harness/`, `tests/`, `scripts/`, `docs/` (non-metrics), `SECURITY.md`, `PROGRESS.md`, public `evalset/*.jsonl` samples.
 - **Branch + PR**: `reliability-core/`, `docs/metrics.yaml`, `evalset/schema.json`, `scorecard/PREREGISTRATION.md`, `PLAN.md`, any ADR, deletes, dependency changes, kouka-private.
 
-## This run (2026-12-11 morning)
-- Expanded `evalset/five_item_sample.jsonl` from 60 to 70 public_dev items with additional physics (SI unit of current), literature (Pride and Prejudice author), chemistry (helium protons, freezing point, table salt), US history (Declaration of Independence year), astronomy (Earth-Sun distance), biology (heart chambers), and unanswerable fictional/missing (Wakanda capital variant, Mars capital).
-- Resolved exact duplicate questions: differentiated Apollo 11 / Moon landing wording and speed-of-light phrasing.
-- Unique IDs confirmed; schema-compliant by construction (answerable/unanswerable rules followed).
+## This run (2026-12-11 mid-day)
+- Expanded `evalset/five_item_sample.jsonl` from 70 to 80 public_dev items.
+- Added items covering SI unit of current, Pride and Prejudice author, helium protons, water freezing point, future S&P 500 close (unanswerable), Canberra, gold symbol, VE Day year, Narnia capital (fictional unanswerable), largest planet.
+- Mix of answerable (easy/medium) and unanswerable (future_event, fictional_entity).
+- All items schema-compliant with unique sequential IDs, public-domain style knowledge, required/acceptable citation patterns.
 - Working tree left clean.
 
 ## Next steps (pick up next run / next day)
-1. Founder: send 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** counterparty and record the contact. Only remaining non-automatable founder task. Target signature by 2026-12-12.
-2. Engineer: further expand public_dev fixtures toward full 120 or add unique-ID stress / malformed fixtures. Optionally prepare embedding model pin for real cosine near-dup. Continue gold-support (IDs/codes only). Idle capacity: harden metric unit tests or adapter edge cases. Run full validate_evalset after next expansion. Sync private PROGRESS if needed. Review and resolve remaining high-similarity near-dup flags (boiling points, chemical symbols, atomic numbers) before further expansion if they persist.
-3. Private corpus / gold drafting stays founder + experts only; engineer validates IDs/codes via public tools.
-4. No Week 3 baselines until integrity checklist is otherwise green (G1–G8 still pending expert authoring).
-5. Confirm private repo initialization completeness (hash-addressed store, denylist mirror) if incomplete.
+1. **Founder (blocking)**: send 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** counterparty and record the contact. Target signature by 2026-12-12. This remains the only non-automatable founder gate.
+2. **Engineer**: continue expanding public_dev toward the 120-item target (or add unique-ID / malformed stress fixtures). Re-run full validate_evalset after expansion. Review any remaining high-similarity near-dup flags before further large batches. Optionally pin embedding model for real cosine near-dup. Harden metric unit tests or adapter edge cases if idle.
+3. Private corpus / gold drafting stays founder + experts only; engineer validates IDs/codes only.
+4. No Week 3 baselines until integrity checklist is otherwise green (G1–G8 still pending expert authoring of private_gold).
+5. Confirm private repo hash-addressed store + denylist mirror completeness if still incomplete.
 
 ## Blockers
-- Named second expert not yet contacted (founder action).
+- Named second expert not yet contacted (founder action). This is the primary remaining gate for Week 2 close and movement into later weeks that depend on dual-expert gold.
 
 ## Gate notes
 - Denylist enforced. No private_gold text in public repo.
@@ -33,5 +34,6 @@
 - Private path refuse stub (2.8) now enforced in runner and tested.
 - Metrics coverage (citation, correctness, abstention, cost, latency) has unit tests on public fixtures.
 - Adapter edge cases (empty inputs, ZDR header) covered.
-- Near-duplicate flagging now in validate_evalset.py (lexical Jaccard + BoW cosine stub) + unit-tested (empty, boundary, cross-split, cosine method).
+- Near-duplicate flagging now in validate_evalset.py (lexical Jaccard + BoW cosine stub) + unit-tested.
 - Retriever config hash skeleton (2.2) landed via merge of PR #10.
+- Public sample now at 80 / ~120 target for Week 2 expansion.
