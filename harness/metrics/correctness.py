@@ -6,12 +6,16 @@ from __future__ import annotations
 
 
 def exact_match(prediction: str, gold: str, variants: list[str] | None = None) -> float:
-    """Simple exact-match shortcut (0.0 or 1.0)."""
-    candidates = {gold}
+    """Simple exact-match shortcut (0.0 or 1.0).
+
+    Empty strings after strip match only if both sides are empty.
+    """
+    pred = (prediction or "").strip().lower()
+    candidates = {gold or ""}
     if variants:
-        candidates.update(variants)
-    normalized = {c.strip().lower() for c in candidates if c}
-    return 1.0 if prediction.strip().lower() in normalized else 0.0
+        candidates.update(v or "" for v in variants)
+    normalized = {(c or "").strip().lower() for c in candidates}
+    return 1.0 if pred in normalized else 0.0
 
 
 def correctness_score(

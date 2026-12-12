@@ -134,3 +134,27 @@ def test_score_citation_row_happy_path():
     )
     assert row["precision"] == 1.0
     assert row["recall"] == 1.0
+
+
+def test_precision_empty_acceptable():
+    """No acceptable citations → precision 0 even if model cites something."""
+    assert citation_precision(["any#cite"], []) == 0.0
+
+
+def test_recall_duplicates_in_model():
+    """Duplicate citations in model output still count as one hit for recall."""
+    model = ["geo-facts#capitals", "geo-facts#capitals"]
+    assert citation_recall(model, FIX_REQUIRED) == 1.0
+
+
+def test_score_citation_row_unanswerable_ignores_citations():
+    """Unanswerable items: citation scores not forced to zero by abstain flag alone."""
+    row = score_citation_row(
+        ["geo-facts#capitals"],
+        FIX_REQUIRED,
+        FIX_ACCEPTABLE,
+        abstained=True,
+        answerable=False,
+    )
+    assert row["precision"] == 1.0
+    assert row["recall"] == 1.0

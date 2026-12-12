@@ -59,3 +59,13 @@ def test_load_price_table_from_file(tmp_path: Path):
     pt = load_price_table(str(p))
     assert pt["effective_date"] == "2026-11-15"
     assert abs(cost_usd(1_000_000, 0, "custom", pt) - 1.0) < 1e-9
+
+
+def test_cost_usd_zero_tokens():
+    assert cost_usd(0, 0, "gpt-4o-mini") == 0.0
+    assert cost_usd(None, None, "gpt-4o-mini") == 0.0
+
+
+def test_cost_usd_negative_tokens_treated_as_zero():
+    # Defensive: negative counts should not produce negative cost
+    assert cost_usd(-10, -5, "gpt-4o-mini") == 0.0

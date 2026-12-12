@@ -46,3 +46,18 @@ def test_correctness_no_gold_zeros():
 
 def test_correctness_wrong_answer():
     assert correctness_score("London", "Paris") == 0.0
+
+
+def test_exact_match_empty_strings():
+    assert exact_match("", "") == 1.0
+    assert exact_match("   ", "") == 1.0
+    assert exact_match("Paris", "") == 0.0
+
+
+def test_exact_match_none_variants_ignored():
+    assert exact_match("Paris", "Paris", None) == 1.0
+
+
+def test_correctness_empty_prediction():
+    assert correctness_score("", "Paris") == 0.0
+    assert correctness_score("Paris", "Paris", parse_status="ok") == 1.0

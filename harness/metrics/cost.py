@@ -68,8 +68,8 @@ def cost_usd(
     """
     pt = price_table or DEFAULT_PRICE_TABLE
     prices = _model_prices(pt, model)
-    tin = tokens_in or 0
-    tout = tokens_out or 0
+    tin = max(0, tokens_in or 0)
+    tout = max(0, tokens_out or 0)
     return (tin * float(prices.get("input", 0.0)) + tout * float(prices.get("output", 0.0))) / 1_000_000
 
 
