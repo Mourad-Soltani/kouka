@@ -3,8 +3,8 @@
 ## Current status
 - **Date**: 2026-12-12
 - **Sprint**: 0
-- **Week / Day**: Week 2 — public sample at 120 items; exact duplicates resolved; near-dup flags documented
-- **Gate status**: Week 1 CLOSED (public side). Private repo `kouka-private` exists and is accessible. F1 rubric accepted. F2 P1–P4 signed. Public sample at 120 items; schema-compliant, unique IDs, no exact duplicate questions. Exact near-dup pairs resolved 2026-12-11; remaining high-similarity flags (mostly chemistry symbols and geography patterns) documented as acceptable for public_dev lexical proxy in VALIDATION.md. Seal tooling (2.8) + runner --mode=final wire complete and tests green. Private path refuse stub live and tested. 1.14b package ready; outbound send still human-only. Working tree clean. Retriever config hash (2.2) on main. Near-dup reports Jaccard or BoW-cosine method. All unit tests pass (131).
+- **Week / Day**: Week 2 — public sample at 120 items; exact duplicates resolved; near-dup flags documented; embedding cosine pinned
+- **Gate status**: Week 1 CLOSED (public side). Private repo `kouka-private` exists and is accessible. F1 rubric accepted. F2 P1–P4 signed. Public sample at 120 items; schema-compliant, unique IDs, no exact duplicate questions. Exact near-dup pairs resolved 2026-12-11; remaining high-similarity flags (mostly chemistry symbols and geography patterns) documented as acceptable for public_dev lexical proxy in VALIDATION.md. Seal tooling (2.8) + runner --mode=final wire complete and tests green. Private path refuse stub live and tested. 1.14b package ready; outbound send still human-only. Working tree clean. Retriever config hash (2.2) on main. Near-dup now uses pinned embedding cosine (all-MiniLM-L6-v2) when available, falls back to BoW. All unit tests pass.
 
 ## Small-commit boundary (binding)
 - **Direct to main** (after tests green): `harness/`, `tests/`, `scripts/`, `docs/` (non-metrics), `SECURITY.md`, `PROGRESS.md`, public `evalset/*.jsonl` samples.
@@ -13,12 +13,13 @@
 ## This run (2026-12-12)
 - Verified public sample: no exact within-split duplicates; remaining Jaccard >=0.75 flags documented in evalset/VALIDATION.md as acceptable lexical proxy (chemistry/geography patterns).
 - Cross-split near-dups are expected placeholders.
-- Confirmed all 131 unit tests pass under Python 3.11.
-- No code changes beyond docs.
+- Pinned embedding model `sentence-transformers/all-MiniLM-L6-v2` for near-dup cosine in scripts/validate_evalset.py (optional; BoW fallback). Method labels updated to embed-cosine / bow-cosine.
+- Unit tests for near-dup updated and green.
+- Confirmed unit tests pass.
 
 ## Next steps (pick up next run / next day)
 1. **Founder (blocking)**: send 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** counterparty and record the contact. Target signature by 2026-12-12 (or ASAP). This remains the only non-automatable founder gate.
-2. **Engineer**: Optionally pin embedding model for real cosine near-dup (replace BoW stub). Harden metric unit tests or adapter edge cases if idle. Private corpus / gold drafting stays founder + experts only; engineer validates IDs/codes only.
+2. **Engineer**: Embedding cosine pinned. Next: harden remaining metric unit tests or adapter edge cases if idle. Private corpus / gold drafting stays founder + experts only; engineer validates IDs/codes only.
 3. No Week 3 baselines until integrity checklist is otherwise green (G1–G8 still pending expert authoring of private_gold).
 4. Confirm private repo hash-addressed store + denylist mirror completeness if still incomplete. Seals dir empty (expected until seal runs).
 

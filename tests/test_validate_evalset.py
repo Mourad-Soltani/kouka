@@ -151,7 +151,7 @@ def test_find_near_duplicates_cosine_flags():
     # At least one pair flagged
     assert len(pairs) >= 1
     # method recorded
-    assert pairs[0][4] in ("jaccard", "cosine")
+    assert pairs[0][4] in ("jaccard", "embed-cosine", "bow-cosine")
 
 
 def test_find_near_duplicates_flags_high_sim():
@@ -168,7 +168,7 @@ def test_find_near_duplicates_flags_high_sim():
     for p in pairs:
         if set(p[:2]) == {"id-a", "id-b"}:
             assert p[3] is False
-            assert p[4] in ("jaccard", "cosine")
+            assert p[4] in ("jaccard", "embed-cosine", "bow-cosine")
 
 
 def test_find_near_duplicates_no_flag_low_sim():

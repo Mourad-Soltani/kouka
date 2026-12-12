@@ -28,7 +28,10 @@ ANCHOR_MAP_CANDIDATES = [
 
 _TOKEN = re.compile(r"[a-z0-9]+", re.I)
 NEAR_DUP_JACCARD = 0.75  # lexical proxy
-NEAR_DUP_COSINE = 0.90   # bag-of-words cosine stub for embedding cosine (Handoff § near-dup)
+NEAR_DUP_COSINE = 0.90   # cosine threshold (BoW stub or real embedding)
+# Pinned embedding model for near-dup cosine (optional; falls back to BoW if unavailable).
+# all-MiniLM-L6-v2 is small, deterministic for this purpose, and already in env-eval.
+NEAR_DUP_EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
 
 def load_schema() -> dict:
@@ -95,34 +98,75 @@ def bow_cosine(a: set[str], b: set[str]) -> float:
     # binary vectors: |a| = sqrt(|a|), |b| = sqrt(|b|)
     return inter / (len(a) ** 0.5 * len(b) ** 0.5)
 
+_embed_model = None
+_embed_available = None
+
+def _get_embed_model():
+    """Lazy-load pinned embedding model if sentence-transformers is available."""
+    global _embed_model, _embed_available
+    if _embed_available is False:
+        return None
+    if _embed_model is not None:
+        return _embed_model
+    try:
+        from sentence_transformers import SentenceTransformer
+        _embed_model = SentenceTransformer(NEAR_DUP_EMBED_MODEL)
+        _embed_available = True
+        return _embed_model
+    except Exception:
+        _embed_available = False
+        return None
+
+
+def embed_cosine(q1: str, q2: str) -> float | None:
+    """Return cosine similarity of questions using pinned model, or None if unavailable."""
+    model = _get_embed_model()
+    if model is None:
+        return None
+    try:
+        emb = model.encode([q1 or "", q2 or ""], normalize_embeddings=True)
+        return float(emb[0] @ emb[1])
+    except Exception:
+        return None
+
 
 def find_near_duplicates(items: list[dict]) -> list[tuple[str, str, float, bool, str]]:
-    """Flag pairs with Jaccard >= 0.75 or BoW-cosine >= 0.90.
+    """Flag pairs with Jaccard >= 0.75 or cosine >= 0.90.
 
+    Cosine uses the pinned embedding model when available, otherwise the BoW stub.
     Returns (id1, id2, score, is_cross_split, method).
-    method is 'jaccard' or 'cosine'. IDs only.
+    method is 'jaccard', 'embed-cosine', or 'bow-cosine'. IDs only.
     """
     pairs = []
     n = len(items)
+    questions = [item.get("question", "") for item in items]
     toks = [
         (
             item.get("id", f"<missing-{i}>"),
-            _tokens(item.get("question", "")),
+            _tokens(questions[i]),
             item.get("split") or "",
         )
         for i, item in enumerate(items)
     ]
+    use_embed = _get_embed_model() is not None
     for i in range(n):
         id1, t1, s1 = toks[i]
         for j in range(i + 1, n):
             id2, t2, s2 = toks[j]
             j_sim = jaccard(t1, t2)
-            c_sim = bow_cosine(t1, t2)
             cross = bool(s1 and s2 and s1 != s2)
             if j_sim >= NEAR_DUP_JACCARD:
                 pairs.append((id1, id2, j_sim, cross, "jaccard"))
-            elif c_sim >= NEAR_DUP_COSINE:
-                pairs.append((id1, id2, c_sim, cross, "cosine"))
+                continue
+            # cosine path
+            if use_embed:
+                c_sim = embed_cosine(questions[i], questions[j])
+                method = "embed-cosine"
+            else:
+                c_sim = bow_cosine(t1, t2)
+                method = "bow-cosine"
+            if c_sim is not None and c_sim >= NEAR_DUP_COSINE:
+                pairs.append((id1, id2, c_sim, cross, method))
     return pairs
 
 
@@ -232,7 +276,8 @@ def main() -> int:
     # Near-duplicate flagging (Jaccard proxy + BoW cosine stub)
     near_dups = find_near_duplicates(items_only)
     if near_dups:
-        print(f"\nNear-duplicate flags (Jaccard>={NEAR_DUP_JACCARD} or cosine>={NEAR_DUP_COSINE}, for human resolution):")
+        embed_note = "embed" if _get_embed_model() is not None else "BoW"
+        print(f"\nNear-duplicate flags (Jaccard>={NEAR_DUP_JACCARD} or {embed_note}-cosine>={NEAR_DUP_COSINE}, for human resolution):")
         cross_count = 0
         for id1, id2, sim, cross, method in near_dups:
             tag = "CROSS-SPLIT" if cross else "within-split"
