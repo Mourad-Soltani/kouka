@@ -217,3 +217,26 @@ def test_find_near_duplicates_cross_split_tagged():
     within = [p for p in pairs if not p[3]]
     assert len(cross) == 2  # a-b and b-c
     assert len(within) == 1  # a-c
+
+
+def test_near_dup_jaccard_and_bow_fallback():
+    """Near-dup flags use Jaccard or BoW cosine when embedding model is unavailable."""
+    items = [
+        base_item(id="a1", question="What is the capital of France?", split="public_dev"),
+        base_item(id="a2", question="What is the capital of France today?", split="public_dev"),
+        base_item(id="b1", question="Unrelated weather in London.", split="public_dev"),
+    ]
+    pairs = mod.find_near_duplicates(items)
+    # At least the similar pair should be flagged
+    flagged_ids = {(p[0], p[1]) for p in pairs}
+    assert ("a1", "a2") in flagged_ids or ("a2", "a1") in flagged_ids
+    # Methods are jaccard or bow-cosine (embed not loaded in this env)
+    methods = {p[4] for p in pairs}
+    assert methods.issubset({"jaccard", "bow-cosine", "embed-cosine"})
+    assert "embed-cosine" not in methods  # model not available here
+
+
+def test_bow_cosine_edge_cases():
+    assert mod.bow_cosine(set(), set()) == 1.0
+    assert mod.bow_cosine({"a"}, set()) == 0.0
+    assert mod.bow_cosine({"paris", "capital"}, {"paris", "france"}) > 0.4
