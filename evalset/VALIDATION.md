@@ -29,3 +29,14 @@ Rejection rate target: ≤ 15%, all logged.
 - Stratification (public_dev): pending.
 
 This file is a Week 1 template. Full entries added during Week 2 gold-set work.
+## Near-duplicate status (2026-12-12)
+
+Public_dev sample (120 items in five_item_sample.jsonl) has no exact (sim=1.00) within-split duplicates after resolution on 2026-12-11.
+
+Remaining flags from `python scripts/validate_evalset.py`:
+- NEAR_DUP_FLAG: 38 (mostly Jaccard 0.75–0.89)
+- NEAR_DUP_CROSS_SPLIT: 2 (placeholders ph-001 / placeholder-easy-001 matching a public sample item; expected, placeholders excluded from real splits)
+
+High-similarity within-split pairs are predominantly chemistry symbol / element patterns and geography capital/country patterns. These are acceptable for the public_dev lexical proxy (Jaccard + BoW-cosine stub). Embedding cosine will replace the stub once the retriever model is pinned (Week 2-3).
+
+No action required for public sample. Private gold near-dup checks will use the same tooling once items exist (engineer sees IDs/codes only).
