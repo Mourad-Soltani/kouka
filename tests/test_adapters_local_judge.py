@@ -31,3 +31,31 @@ def test_local_qwen_empty_inputs():
     resp = adapter.generate("", [])
     assert resp.parse_status == "ok"
     assert resp.text is not None
+
+
+def test_local_qwen_none_passages():
+    """None passages treated as empty list."""
+    adapter = LocalQwenAdapter(stub=True)
+    resp = adapter.generate("test question", None)
+    assert resp.parse_status == "ok"
+    assert resp.tokens_in >= 0
+    assert resp.cost_usd == 0.0
+
+
+def test_judge_none_passages():
+    adapter = PrimaryJudgeAdapter(stub=True)
+    resp = adapter.generate("test claim", None)
+    assert resp.parse_status == "ok"
+    assert resp.params.get("family") == "primary-third"
+
+
+def test_local_qwen_real_path_not_implemented():
+    """Real path raises until GPU/vLLM wiring (Week 4+)."""
+    adapter = LocalQwenAdapter(stub=False)
+    # Constructor forces stub if no VLLM_MODEL_PATH; force override for test
+    adapter.stub = False
+    try:
+        adapter.generate("q")
+        assert False, "should raise"
+    except NotImplementedError:
+        pass

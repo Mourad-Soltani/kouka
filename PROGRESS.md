@@ -49,3 +49,17 @@
 2. **Engineer**: With the private wrapper live, next idle work is additional adapter/parse edge fixtures or private gold validation runs once experts deliver items. Do not author gold items.
 3. Confirm corpus readiness and seals skeleton remain empty until freeze.
 4. Week 3 baselines still blocked on G1-G8 private gold authoring.
+
+## This run (2026-12-13 late evening)
+- Added adapter edge fixtures for LocalQwenAdapter and PrimaryJudgeAdapter:
+  - None passages treated as empty list (token/cost safe)
+  - Real vLLM path raises NotImplementedError until Week 4+ wiring
+- Tests in tests/test_adapters_local_judge.py: 7 passed (new cases green).
+- No private data touched. Working tree will be committed clean.
+- Private G1-G8 wrapper from earlier evening remains on kouka-private.
+
+## Next steps (pick up next day)
+1. **Founder (blocking)**: send 1.14b package to a named second expert and record the contact. Signature remains the primary gate for dual-expert gold.
+2. **Engineer**: idle capacity continues on remaining adapter/parse edges or private gold validation runs once experts deliver items (use private emit_g1_g8_report.py). Do not author gold items.
+3. Confirm corpus readiness and seals skeleton remain empty until freeze.
+4. Week 3 baselines still blocked on G1-G8 private gold authoring.
