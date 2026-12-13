@@ -38,3 +38,14 @@
 - Retriever config hash skeleton (2.2) landed via merge of PR #10.
 - Public sample now at 120 / 120 target for Week 2 expansion; exact duplicates cleaned; high-sim documented.
 - G1–G8 validation report format documented and emitter live (IDs and rule codes only).
+
+## This run (2026-12-13 evening — continued)
+- Private repo access confirmed.
+- Landed private-side wrapper `kouka-private/scripts/emit_g1_g8_report.py` that emits G1-G8 validation reports (IDs and rule codes only; text stripped). Tested against public sample; no leakage.
+- No public code changes this evening. Working trees clean after commit.
+
+## Next steps (pick up next day)
+1. **Founder (blocking)**: send 1.14b package to a named second expert and record the contact. Signature remains the primary gate for dual-expert gold.
+2. **Engineer**: With the private wrapper live, next idle work is additional adapter/parse edge fixtures or private gold validation runs once experts deliver items. Do not author gold items.
+3. Confirm corpus readiness and seals skeleton remain empty until freeze.
+4. Week 3 baselines still blocked on G1-G8 private gold authoring.
