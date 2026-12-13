@@ -240,3 +240,21 @@ def test_bow_cosine_edge_cases():
     assert mod.bow_cosine(set(), set()) == 1.0
     assert mod.bow_cosine({"a"}, set()) == 0.0
     assert mod.bow_cosine({"paris", "capital"}, {"paris", "france"}) > 0.4
+
+
+def test_build_validation_report_ids_only():
+    items = [
+        base_item(id="a1", question="What is A?"),
+        base_item(id="a2", question="What is A?", drafted_by=""),  # missing drafted_by
+    ]
+    near = [("a1", "a2", 0.95, False, "jaccard")]
+    schema_fail = [{"id": "bad", "code": "SCHEMA_INVALID"}]
+    report = mod.build_validation_report(items, anchors=None, schema_failures=schema_fail, near_dups=near)
+    assert report["items_checked"] == 2
+    assert "G2_FAIL" in report["summary_codes"]
+    assert "G7_FLAG" in report["summary_codes"]
+    assert "G8_MISSING" in report["summary_codes"]
+    # no question text leaked
+    dumped = str(report)
+    assert "What is A" not in dumped
+    assert report["gates"]["G7_near_dup"]["flags"][0]["id_a"] == "a1"

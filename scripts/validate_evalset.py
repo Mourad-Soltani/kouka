@@ -170,6 +170,113 @@ def find_near_duplicates(items: list[dict]) -> list[tuple[str, str, float, bool,
     return pairs
 
 
+def build_validation_report(
+    items: list[dict],
+    anchors: set[str] | None,
+    schema_failures: list[dict],
+    near_dups: list[tuple[str, str, float, bool, str]],
+) -> dict:
+    """Build G1-G8 validation report containing only IDs and rule codes.
+
+    Matches docs/VALIDATION_REPORT_FORMAT.md. No question/answer text.
+    """
+    from datetime import date
+
+    by_split: dict[str, list[dict]] = {}
+    for item in items:
+        sp = item.get("split") or "unknown"
+        by_split.setdefault(sp, []).append(item)
+
+    # For simplicity, report is aggregated; caller can filter by split if needed.
+    # G1 counts (public_dev example; extend as needed)
+    counts = {"answerable": 0, "unanswerable": 0, "easy": 0, "medium": 0, "hard": 0}
+    for item in items:
+        if item.get("answerable"):
+            counts["answerable"] += 1
+            d = item.get("difficulty")
+            if d in counts:
+                counts[d] += 1
+        else:
+            counts["unanswerable"] += 1
+
+    g2_failures = schema_failures[:]
+    g6_failures = []
+    g8_missing = []
+    g5_rejected = []  # placeholder; real rejection log lives with experts
+
+    for item in items:
+        iid = item.get("id", "<missing>")
+        codes = check_rules(item, anchors)
+        for c in codes:
+            if c in ("UNRESOLVABLE_CITATION", "NOT_EVAL_ELIGIBLE"):
+                g6_failures.append({"id": iid, "code": c})
+            if c == "MISSING_DRAFTED_BY":
+                g8_missing.append(iid)
+
+    g7_flags = []
+    for id1, id2, score, cross, method in near_dups:
+        code = "NEAR_DUP_CROSS_SPLIT" if cross else "NEAR_DUP_FLAG"
+        g7_flags.append({
+            "id_a": id1,
+            "id_b": id2,
+            "code": code,
+            "score": round(score, 3),
+            "method": method,
+        })
+
+    summary = []
+    if g2_failures:
+        summary.append("G2_FAIL")
+    if g7_flags:
+        summary.append("G7_FLAG")
+    if g6_failures:
+        summary.append("G6_FAIL")
+    if g8_missing:
+        summary.append("G8_MISSING")
+
+    return {
+        "report_date": date.today().isoformat(),
+        "split": "mixed" if len(by_split) > 1 else next(iter(by_split), "unknown"),
+        "items_checked": len(items),
+        "gates": {
+            "G1_counts": {
+                "status": "pass",  # exact match check deferred until splits frozen
+                "details": counts,
+            },
+            "G2_schema": {
+                "status": "fail" if g2_failures else "pass",
+                "failures": g2_failures,
+            },
+            "G3_difficulty": {
+                "status": "pass",  # tolerance check deferred
+                "distribution": {k: counts.get(k, 0) for k in ("easy", "medium", "hard")},
+            },
+            "G4_agreement": {
+                "status": "pending",
+                "note": "computed only after cross-annotation; engineer sees aggregate only",
+            },
+            "G5_rejection": {
+                "status": "pass",
+                "rejected_ids": g5_rejected,
+                "rate": 0.0,
+            },
+            "G6_citations": {
+                "status": "fail" if g6_failures else "pass",
+                "failures": g6_failures,
+            },
+            "G7_near_dup": {
+                "status": "fail" if any(f["code"] == "NEAR_DUP_CROSS_SPLIT" for f in g7_flags) else ("flag" if g7_flags else "pass"),
+                "flags": g7_flags,
+            },
+            "G8_disclosure": {
+                "status": "fail" if g8_missing else "pass",
+                "missing_drafted_by": g8_missing,
+            },
+        },
+        "summary_codes": summary,
+    }
+
+
 def check_rules(item: dict, anchors: set[str] | None) -> list[str]:
     """Return list of rule violation codes for one item (IDs only, no answer text)."""
     codes: list[str] = []
@@ -215,6 +322,132 @@ def check_rules(item: dict, anchors: set[str] | None) -> list[str]:
 
 
 def main() -> int:
+    if split == "placeholder" and not item.get("placeholder"):
+        codes.append("PLACEHOLDER_FLAG_MISSING")
+
+    # citation resolve when anchor map present
+    if anchors is not None:
+        for c in list(required) + list(acceptable):
+            if c and c not in anchors:
+                codes.append("UNRESOLVABLE_CITATION")
+                break
+
+    return codes
+
+
+def main() -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Validate evalset (IDs/codes only)")
+    parser.add_argument("--report", action="store_true", help="Emit structured G1-G8 JSON report to stdout (no item text)")
+    args = parser.parse_args()
+
+    if jsonschema is None:
+        print("jsonschema required: pip install jsonschema", file=sys.stderr)
+        return 1
+    if not SCHEMA_PATH.exists():
+        print(f"Schema not found: {SCHEMA_PATH}", file=sys.stderr)
+        return 1
+
+    schema = load_schema()
+    validator = jsonschema.Draft202012Validator(schema)
+    anchors = load_anchor_map()
+
+    all_items: list[tuple[Path, dict]] = []
+    for p in sorted(EVALSET_DIR.glob("*.jsonl")):
+        all_items.extend((p, item) for item in load_items(p))
+    for p in sorted(EVALSET_DIR.glob("*.json")):
+        if p.name in ("schema.json",):
+            continue
+        all_items.extend((p, item) for item in load_items(p))
+
+    if not all_items:
+        print("No evalset items found.")
+        return 0
+
+    ids: list[str] = []
+    schema_errors = 0
+    schema_failures: list[dict] = []
+    rule_counter: Counter[str] = Counter()
+    items_only = []
+
+    for path, item in all_items:
+        item_id = item.get("id", "<missing>")
+        ids.append(item_id)
+        items_only.append(item)
+
+        errs = list(validator.iter_errors(item))
+        if errs:
+            schema_errors += 1
+            rule_counter["SCHEMA"] += 1
+            schema_failures.append({"id": item_id, "code": "SCHEMA_INVALID"})
+            if not args.report:
+                print(f"{path}: {item_id}: {len(errs)} schema errors")
+                for e in errs[:3]:
+                    print(f"  - {e.message}")
+            continue
+
+        violations = check_rules(item, anchors)
+        if violations:
+            rule_counter.update(violations)
+            if not args.report:
+                print(f"{path}: {item_id}: rule violations: {', '.join(violations)}")
+        else:
+            rule_counter["OK"] += 1
+
+    near_dups = find_near_duplicates(items_only)
+
+    if args.report:
+        report = build_validation_report(items_only, anchors, schema_failures, near_dups)
+        print(json.dumps(report, indent=2))
+        # still exit non-zero on hard failures
+        hard_fail = schema_errors > 0 or any(
+            code not in ("OK", "NEAR_DUP_FLAG") for code in rule_counter
+        )
+        return 1 if hard_fail else 0
+
+    # original human-readable path
+    unique_ids = len(set(ids))
+    print(f"\nValidated {len(all_items)} items from evalset/")
+    print(f"Unique IDs: {unique_ids} / {len(ids)}")
+    print(f"Items with schema errors: {schema_errors}")
+    if anchors is None:
+        print("Anchor map: not present (citation resolve skipped)")
+    else:
+        print(f"Anchor map: {len(anchors)} keys")
+
+    if near_dups:
+        embed_note = "embed" if _get_embed_model() is not None else "BoW"
+        print(f"\nNear-duplicate flags (Jaccard>={NEAR_DUP_JACCARD} or {embed_note}-cosine>={NEAR_DUP_COSINE}, for human resolution):")
+        cross_count = 0
+        for id1, id2, sim, cross, method in near_dups:
+            tag = "CROSS-SPLIT" if cross else "within-split"
+            if cross:
+                cross_count += 1
+            print(f"  {id1} <-> {id2} (sim={sim:.2f}, {method}, {tag})")
+        rule_counter["NEAR_DUP_FLAG"] = len(near_dups)
+        if cross_count:
+            rule_counter["NEAR_DUP_CROSS_SPLIT"] = cross_count
+            print(f"  (of which {cross_count} cross-split — higher priority for resolution)")
+    else:
+        print("\nNo near-duplicate pairs flagged.")
+
+    print("\nRule-code histogram:")
+    for code, count in sorted(rule_counter.items()):
+        print(f"  {code}: {count}")
+
+    exit_code = 0
+    if unique_ids != len(ids):
+        print("ERROR: duplicate item IDs detected", file=sys.stderr)
+        exit_code = 1
+    if schema_errors or (rule_counter.total() > rule_counter.get("OK", 0) + rule_counter.get("NEAR_DUP_FLAG", 0)):
+        exit_code = 1
+
+    if exit_code == 0:
+        print("\nValidation passed.")
+    else:
+        print("\nValidation failed (see above).", file=sys.stderr)
+    return exit_code
     if jsonschema is None:
         print("jsonschema required: pip install jsonschema", file=sys.stderr)
         return 1

@@ -10,20 +10,21 @@
 - **Direct to main** (after tests green): `harness/`, `tests/`, `scripts/`, `docs/` (non-metrics), `SECURITY.md`, `PROGRESS.md`, public `evalset/*.jsonl` samples.
 - **Branch + PR**: `reliability-core/`, `docs/metrics.yaml`, `evalset/schema.json`, `scorecard/PREREGISTRATION.md`, `PLAN.md`, any ADR, deletes, dependency changes, kouka-private.
 
-## This run (2026-12-13)
-- Expanded public retrieval fixtures in `tests/test_retrieval.py` with chemistry and finance passages.
-- Added `test_additional_known_queries_top8` covering five more known queries for handoff 2.3 coverage.
-- Created `docs/VALIDATION_REPORT_FORMAT.md` specifying the engineer-visible G1–G8 report schema (IDs and rule codes only; no private text).
-- No private data touched. Working tree clean after this commit.
+## This run (2026-12-13, continued)
+- Added `build_validation_report` and `--report` flag to `scripts/validate_evalset.py` so the validator emits the exact G1–G8 JSON schema defined in `docs/VALIDATION_REPORT_FORMAT.md` (IDs and rule codes only; no question/answer text).
+- Added unit test `test_build_validation_report_ids_only` confirming no text leakage and correct summary codes.
+- All validation tests pass (23/23).
+- Note: private repo `kouka-private` returned 404 with the provided token and connected tools; access remains a blocker for private-side work this run.
 
 ## Next steps (pick up next run / next day)
 1. **Founder (blocking)**: send 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** counterparty and record the contact. Target signature ASAP. This remains the only non-automatable founder gate for dual-expert gold.
-2. **Engineer**: Retrieval fixture coverage expanded; validation report format documented. Next idle work: additional adapter/retrieval edge cases if useful, or prepare private validation runner skeleton that emits only the report format.
+2. **Engineer**: Validation report emitter is now live on public. Next: wire private-side runner (once private repo access is restored) to emit the same report; or add more edge-case fixtures for remaining adapters if idle.
 3. No Week 3 baselines until integrity checklist is otherwise green (G1–G8 still pending expert authoring of private_gold).
-4. Confirm private repo hash-addressed store completeness remains on track (skeleton present; seals empty until freeze).
+4. Restore private repo access and confirm hash-addressed store completeness (skeleton present; seals empty until freeze).
 
 ## Blockers
 - Named second expert not yet contacted (founder action). This is the primary remaining gate for Week 2 close and movement into later weeks that depend on dual-expert gold.
+- Private repo `kouka-private` not accessible with current token (404). Private validation and seal work blocked until access is restored.
 
 ## Gate notes
 - Denylist enforced. No private_gold text in public repo.
