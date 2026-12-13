@@ -1,24 +1,24 @@
 # Kouka Progress Log
 
 ## Current status
-- **Date**: 2026-12-12
+- **Date**: 2026-12-13
 - **Sprint**: 0
-- **Week / Day**: Week 2 — public sample at 120 items; exact duplicates resolved; near-dup flags documented; embedding cosine pinned; metric edge-case coverage expanded; near-dup fallback tests added; adapter edge tests added
+- **Week / Day**: Week 2 — public sample at 120 items; exact duplicates resolved; near-dup flags documented; embedding cosine pinned; metric edge-case coverage expanded; near-dup fallback tests added; adapter edge tests added; retrieval fixtures expanded; G1-G8 validation report format documented
 - **Gate status**: Week 1 CLOSED (public side). Private repo `kouka-private` exists and is accessible. F1 rubric accepted. F2 P1–P4 signed. Public sample at 120 items; schema-compliant, unique IDs, no exact duplicate questions. Exact near-dup pairs resolved 2026-12-11; remaining high-similarity flags (mostly chemistry symbols and geography patterns) documented as acceptable for public_dev lexical proxy in VALIDATION.md. Seal tooling (2.8) + runner --mode=final wire complete and tests green. Private path refuse stub live and tested. 1.14b package ready; outbound send still human-only. Working tree clean. Retriever config hash (2.2) on main. Near-dup now uses pinned embedding cosine (all-MiniLM-L6-v2) when available, falls back to BoW. All unit tests pass (including expanded edge cases and new adapter edges). Full suite green.
 
 ## Small-commit boundary (binding)
 - **Direct to main** (after tests green): `harness/`, `tests/`, `scripts/`, `docs/` (non-metrics), `SECURITY.md`, `PROGRESS.md`, public `evalset/*.jsonl` samples.
 - **Branch + PR**: `reliability-core/`, `docs/metrics.yaml`, `evalset/schema.json`, `scorecard/PREREGISTRATION.md`, `PLAN.md`, any ADR, deletes, dependency changes, kouka-private.
 
-## This run (2026-12-12 evening)
-- Confirmed full unit test suite green (prior 141 + new adapter edge tests).
-- Added `tests/test_adapters_edges.py` covering ModelResponse defaults, empty question/passages on OpenAI/Anthropic stubs, and token/cost safety on stub path. No live calls. Aligns with idle coverage for 2.5 adapters.
-- Verified private denylist (pre-commit + CI) and public tree free of private paths. Seals directory in private remains empty (expected until seal runs).
+## This run (2026-12-13)
+- Expanded public retrieval fixtures in `tests/test_retrieval.py` with chemistry and finance passages.
+- Added `test_additional_known_queries_top8` covering five more known queries for handoff 2.3 coverage.
+- Created `docs/VALIDATION_REPORT_FORMAT.md` specifying the engineer-visible G1–G8 report schema (IDs and rule codes only; no private text).
 - No private data touched. Working tree clean after this commit.
 
 ## Next steps (pick up next run / next day)
 1. **Founder (blocking)**: send 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** counterparty and record the contact. Target signature ASAP. This remains the only non-automatable founder gate for dual-expert gold.
-2. **Engineer**: Adapter and near-dup/metric edge cases now covered. Next idle work: expand retrieval fixtures for more 2.3 cases if useful, or begin documenting remaining G1-G8 validation report format (IDs/codes only). Private corpus / gold drafting stays founder + experts only; engineer validates IDs/codes only.
+2. **Engineer**: Retrieval fixture coverage expanded; validation report format documented. Next idle work: additional adapter/retrieval edge cases if useful, or prepare private validation runner skeleton that emits only the report format.
 3. No Week 3 baselines until integrity checklist is otherwise green (G1–G8 still pending expert authoring of private_gold).
 4. Confirm private repo hash-addressed store completeness remains on track (skeleton present; seals empty until freeze).
 

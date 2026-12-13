@@ -16,6 +16,9 @@ PUBLIC_FIXTURES = [
     {"id": "unrelated#weather", "text": "It was rainy in London yesterday."},
     {"id": "geo-facts#europe", "text": "France is in Europe. Germany is in Europe."},
     {"id": "law#bank", "text": "A national bank is chartered by the federal government."},
+    {"id": "chem#elements", "text": "Hydrogen is H. Oxygen is O. Carbon is C."},
+    {"id": "chem#compounds", "text": "Water is H2O. Carbon dioxide is CO2."},
+    {"id": "finance#rates", "text": "The federal funds rate is set by the Federal Reserve."},
 ]
 
 
@@ -56,6 +59,22 @@ def test_five_known_queries_top8() -> None:
         ("Berlin capital", "geo-facts#capitals"),
         ("national bank charter", "law#bank"),
         ("France Europe", "geo-facts#europe"),
+    ]
+    for query, expected_id in cases:
+        hits = r.retrieve(query)
+        ids = [h["id"] for h in hits]
+        assert expected_id in ids, f"query={query!r} expected {expected_id} in {ids}"
+
+
+def test_additional_known_queries_top8() -> None:
+    """Expanded 2.3 coverage: more domain patterns (chem, finance)."""
+    r = HybridRetriever(PUBLIC_FIXTURES, top_k=8)
+    cases = [
+        ("hydrogen symbol", "chem#elements"),
+        ("water formula H2O", "chem#compounds"),
+        ("federal funds rate", "finance#rates"),
+        ("oxygen element", "chem#elements"),
+        ("carbon dioxide", "chem#compounds"),
     ]
     for query, expected_id in cases:
         hits = r.retrieve(query)
