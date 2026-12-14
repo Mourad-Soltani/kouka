@@ -22,10 +22,13 @@ def _strip_fences(text: str) -> str:
 
 
 def _repair(text: str) -> str | None:
-    """Single conservative repair: strip trailing commas, balance braces lightly."""
+    """Single conservative repair: trailing commas, brace balance, single-quote conversion."""
     text = text.strip()
     # Remove trailing commas before } or ]
     text = re.sub(r",(\s*[}\]])", r"\1", text)
+    # Convert single-quoted strings to double only when no double quotes present
+    if "'" in text and '"' not in text:
+        text = text.replace("'", '"')
     # Try to close unclosed object if ends mid-way (very limited)
     if text.count("{") > text.count("}"):
         text += "}" * (text.count("{") - text.count("}"))

@@ -1,9 +1,9 @@
 # Kouka Progress Log
 
 ## Current status
-- **Date**: 2026-12-13
+- **Date**: 2026-12-14
 - **Sprint**: 0
-- **Week / Day**: Week 2 — public sample at 120 items; exact duplicates resolved; near-dup flags documented; embedding cosine pinned; metric edge-case coverage expanded; near-dup fallback tests added; adapter edge tests added; retrieval fixtures expanded; G1-G8 validation report format documented and emitter live
+- **Week / Day**: Week 2 — public sample at 120 items; exact duplicates resolved; near-dup flags documented; embedding cosine pinned; metric edge-case coverage expanded; near-dup fallback tests added; adapter edge tests added; parse single-quote repair added; retrieval fixtures expanded; G1-G8 validation report format documented and emitter live
 - **Gate status**: Week 1 CLOSED (public side). Private repo `kouka-private` exists and is accessible (token-confirmed; connected-tools 404 was transient). F1 rubric accepted. F2 P1–P4 signed. Public sample at 120 items; schema-compliant, unique IDs, no exact duplicate questions. Exact near-dup pairs resolved 2026-12-11; remaining high-similarity flags (mostly chemistry symbols and geography patterns) documented as acceptable for public_dev lexical proxy in VALIDATION.md. Seal tooling (2.8) + runner --mode=final wire complete and tests green. Private path refuse stub live and tested. 1.14b package ready; outbound send still human-only. Working tree clean. Retriever config hash (2.2) on main. Near-dup now uses pinned embedding cosine (all-MiniLM-L6-v2) when available, falls back to BoW. All unit tests pass (including expanded edge cases and new adapter edges). Full suite green. Validation report emitter (IDs/codes only) live.
 
 ## Small-commit boundary (binding)
@@ -61,5 +61,21 @@
 ## Next steps (pick up next day)
 1. **Founder (blocking)**: send 1.14b package to a named second expert and record the contact. Signature remains the primary gate for dual-expert gold.
 2. **Engineer**: idle capacity continues on remaining adapter/parse edges or private gold validation runs once experts deliver items (use private emit_g1_g8_report.py). Do not author gold items.
+3. Confirm corpus readiness and seals skeleton remain empty until freeze.
+4. Week 3 baselines still blocked on G1-G8 private gold authoring.
+
+## This run (2026-12-14 morning)
+- Enhanced `harness/parse.py` repair pass to handle common single-quoted JSON (LLM failure mode) while remaining conservative (only when no double quotes present). Existing fixtures still pass.
+- Added unit test `test_single_quoted_repaired` (repaired status, correct dict).
+- Expanded adapter edge coverage in `tests/test_adapters_edges.py`:
+  - Long inputs on OpenAI stub (token count safe)
+  - Unicode / emoji on Anthropic stub
+  - Special characters / JSON-like question on OpenAI stub
+- All tests green (150+ prior + new). No private data touched. Working tree ready for commit.
+- Founder 1.14b remains the primary blocker for dual-expert gold.
+
+## Next steps (pick up next run)
+1. **Founder (blocking)**: send 1.14b package to a named second expert and record the contact. Signature remains the primary gate for dual-expert gold.
+2. **Engineer**: idle capacity continues on remaining adapter/parse edges, retrieval fixture expansion, or private gold validation runs once experts deliver items (use private emit_g1_g8_report.py). Do not author gold items.
 3. Confirm corpus readiness and seals skeleton remain empty until freeze.
 4. Week 3 baselines still blocked on G1-G8 private gold authoring.

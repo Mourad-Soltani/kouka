@@ -46,3 +46,11 @@ def test_repaired_is_valid_json() -> None:
     data, status = parse_model_output(raw)
     assert status == "repaired"
     assert data == {"answer": "yes"}
+
+
+def test_single_quoted_repaired():
+    """Common LLM failure: single quotes instead of double."""
+    raw = "{'answer': 'yes', 'citations': []}"
+    data, status = parse_model_output(raw)
+    assert status == "repaired"
+    assert data == {"answer": "yes", "citations": []}

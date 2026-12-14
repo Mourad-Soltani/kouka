@@ -44,3 +44,27 @@ def test_openai_stub_none_tokens_safe():
     assert isinstance(r.tokens_in, int)
     assert isinstance(r.tokens_out, int)
     assert r.cost_usd == 0.0
+
+
+def test_openai_stub_long_input():
+    a = OpenAIAdapter(stub=True)
+    long_q = "What is the capital? " * 50
+    r = a.generate(long_q, ["passage " * 20])
+    assert r.parse_status == "ok"
+    assert r.tokens_in > 10
+    assert r.cost_usd == 0.0
+
+
+def test_anthropic_stub_unicode():
+    a = AnthropicAdapter(stub=True)
+    r = a.generate("Quelle est la capitale de la France? 🇫🇷", ["Paris est la capitale."])
+    assert r.parse_status == "ok"
+    assert isinstance(r.text, str)
+    assert r.raw_sha256 is not None
+
+
+def test_openai_stub_special_chars():
+    a = OpenAIAdapter(stub=True)
+    r = a.generate('{"weird": "input"}', None)
+    assert r.parse_status == "ok"
+    assert r.retries == 0
