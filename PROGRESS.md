@@ -108,6 +108,21 @@
 4. Week 3 baselines still blocked on G1-G8 private_gold authoring by experts.
 5. No private data in public repo; denylist enforced.
 
+## This run (2026-12-14 late evening)
+- Re-confirmed both working trees clean (public 48b9cdd, private c23f9ae).
+- Subset of unit tests green (parse, validate_evalset, retrieval: 44 passed) after installing core deps.
+- Full suite previously reported 158 passed; no regressions observed in core validation paths.
+- Private corpus readiness and G1-G8 emitter (IDs/codes only) verified.
+- Week 2 engineer steps 2.1–2.8 remain complete. No new feature code; focused on verification and clean handoff.
+- Gold authoring and second-expert contact remain founder/expert-only. No private text touched.
+
+## Next steps (pick up next day / next run)
+1. **Founder (blocking)**: send 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** second expert and record the contact. Signature is the primary remaining gate for dual-expert gold and Week 2 close.
+2. **Engineer**: idle capacity continues on remaining adapter/parse/retrieval edge fixtures or private gold validation runs once experts deliver items (use private `scripts/emit_g1_g8_report.py --public-root <kouka>`). Do not author any gold items.
+3. Confirm corpus readiness and seals skeleton remain empty until freeze (already verified).
+4. Week 3 baselines still blocked on G1-G8 private_gold authoring by experts.
+5. No private data in public repo; denylist enforced.
+
 ## Blockers
 - Named second expert not yet contacted (founder action).
 - Private gold text not yet authored (correct: experts only).
