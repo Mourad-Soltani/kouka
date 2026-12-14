@@ -92,3 +92,22 @@
 3. **Engineer**: idle capacity continues on remaining adapter/parse edges, retrieval fixture expansion, or private gold validation runs once experts deliver items and private repo is available. Do not author gold items.
 4. Confirm corpus readiness and seals skeleton once private exists.
 5. Week 3 baselines still blocked on G1-G8 private gold authoring and private repo.
+
+## This run (2026-12-14 evening)
+- Confirmed both working trees clean; no uncommitted changes from morning/afternoon.
+- Re-verified private repo access with token (ls-remote and clone succeed; corpus-frozen tag present).
+- Private corpus readiness check passes (4 docs, skeleton). G1-G8 emitter present and safe (IDs/codes only).
+- Public unit tests: 158 passed.
+- Week 2 engineer steps 2.1–2.8 remain complete on public surface. No new code this evening.
+- Gold authoring and second-expert contact remain founder/expert-only.
+
+## Next steps (pick up next day / next run)
+1. **Founder (blocking)**: send 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** second expert and record the contact. Signature is the primary remaining gate for dual-expert gold and Week 2 close.
+2. **Engineer**: idle capacity continues on remaining adapter/parse/retrieval edge fixtures or private gold validation runs once experts deliver items (use private `scripts/emit_g1_g8_report.py --public-root <kouka>`). Do not author any gold items.
+3. Confirm corpus readiness and seals skeleton remain empty until freeze (already verified).
+4. Week 3 baselines still blocked on G1-G8 private_gold authoring by experts.
+5. No private data in public repo; denylist enforced.
+
+## Blockers
+- Named second expert not yet contacted (founder action).
+- Private gold text not yet authored (correct: experts only).
