@@ -68,3 +68,19 @@ def test_openai_stub_special_chars():
     r = a.generate('{"weird": "input"}', None)
     assert r.parse_status == "ok"
     assert r.retries == 0
+
+
+def test_openai_stub_very_long_unicode():
+    a = OpenAIAdapter(stub=True)
+    long_unicode = "café " * 100 + "日本語" * 20
+    r = a.generate(long_unicode, ["passage with émojis 🚀"])
+    assert r.parse_status == "ok"
+    assert r.tokens_in > 0
+    assert isinstance(r.raw_sha256, str)
+
+
+def test_anthropic_stub_empty_question_with_passages():
+    a = AnthropicAdapter(stub=True)
+    r = a.generate("", ["some passage"])
+    assert r.parse_status == "ok"
+    assert r.retries == 0

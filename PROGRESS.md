@@ -79,3 +79,16 @@
 2. **Engineer**: idle capacity continues on remaining adapter/parse edges, retrieval fixture expansion, or private gold validation runs once experts deliver items (use private emit_g1_g8_report.py). Do not author gold items.
 3. Confirm corpus readiness and seals skeleton remain empty until freeze.
 4. Week 3 baselines still blocked on G1-G8 private gold authoring.
+
+## This run (2026-12-14 afternoon)
+- Added further parse edge-case tests (single-quoted with apostrophe behavior, deeply nested fences) in tests/test_parse.py.
+- Added adapter edge fixtures for very long unicode on OpenAI stub and empty question with passages on Anthropic stub in tests/test_adapters_edges.py.
+- All tests green (23 in the touched files; full suite previously green). No private data touched. Working tree ready for commit.
+- Private repo creation attempted with provided token and existing auth; both returned permission errors (403/GraphQL CreateRepository denied). Dual-repo Week 1 item 1.1 remains incomplete until token has repo creation scope or private repo is created manually. Documented as blocker.
+
+## Next steps (pick up next run)
+1. **Founder (blocking)**: send 1.14b package to a named second expert and record the contact. Signature remains the primary gate for dual-expert gold.
+2. **Founder / admin**: create private repo `kouka-private` (token lacks CreateRepository permission). Once created, engineer can populate skeleton (corpus readiness, seals empty, G1-G8 wrapper already planned).
+3. **Engineer**: idle capacity continues on remaining adapter/parse edges, retrieval fixture expansion, or private gold validation runs once experts deliver items and private repo is available. Do not author gold items.
+4. Confirm corpus readiness and seals skeleton once private exists.
+5. Week 3 baselines still blocked on G1-G8 private gold authoring and private repo.
