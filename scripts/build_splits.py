@@ -2,9 +2,14 @@
 """Build frozen splits from gold items with fixed seed (Week 3 Fri engineer step).
 
 Accepts a single JSONL of accepted items, stratifies into public_dev / calibration / private_gold
-per Section 3.1 quotas, records seed, and emits split files + manifest.
+per Section 3.1 exact quotas, records seed, and emits split files + manifest.
 
-Never embeds private text in public logs; IDs only in reports.
+Enforces unanswerable counts exactly when sufficient items are present; otherwise emits
+what is available and records shortfall in the manifest (skeleton mode until full gold arrives).
+
+Near-duplicate pairs across splits are flagged (IDs only) using the same lexical proxy
+as validate_evalset.py. Never embeds private text in public logs; IDs only in reports.
+
 Usage:
   python scripts/build_splits.py --input accepted.jsonl --seed 42 --out-dir evalset/splits
 """
@@ -13,15 +18,19 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import sys
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Tuple
 
-
+# Exact quotas from ENGINEERING_HANDOFF.md Section 3.1
 QUOTAS = {
-    "public_dev": {"total": 120, "unanswerable": 20, "easy": 24, "medium": 60, "hard": 16},
-    "calibration": {"total": 60, "unanswerable": 10, "easy": 12, "medium": 30, "hard": 8},
-    "private_gold": {"total": 360, "unanswerable": 80, "easy": 56, "medium": 180, "hard": 44},
+    "public_dev": {"total": 120, "unanswerable": 20, "answerable": 100},
+    "calibration": {"total": 100, "unanswerable": 40, "answerable": 60},
+    "private_gold": {"total": 360, "unanswerable": 60, "answerable": 300},
 }
+
+# Target difficulty distribution of answerable items (G3: within ±10 points of 20/50/30)
+DIFFICULTY_TARGETS = {"easy": 0.20, "medium": 0.50, "hard": 0.30}
 
 
 def load_items(path: Path) -> List[dict]:
@@ -33,29 +42,101 @@ def load_items(path: Path) -> List[dict]:
     return items
 
 
-def stratify(items: List[dict], seed: int) -> Dict[str, List[dict]]:
+def _tokens(text: str) -> set[str]:
+    import re
+    return set(re.findall(r"[a-z0-9]+", (text or "").lower()))
+
+
+def jaccard(a: set[str], b: set[str]) -> float:
+    if not a and not b:
+        return 1.0
+    inter = len(a & b)
+    union = len(a | b)
+    return inter / union if union else 0.0
+
+
+def find_cross_split_near_dups(splits: Dict[str, List[dict]], threshold: float = 0.75) -> List[Tuple[str, str, str, str, float]]:
+    """Flag near-duplicate question pairs that cross splits (IDs only)."""
+    pairs = []
+    split_names = list(splits.keys())
+    for i, s1 in enumerate(split_names):
+        for s2 in split_names[i + 1:]:
+            for it1 in splits[s1]:
+                t1 = _tokens(it1.get("question", ""))
+                id1 = it1.get("id", "?")
+                for it2 in splits[s2]:
+                    t2 = _tokens(it2.get("question", ""))
+                    id2 = it2.get("id", "?")
+                    sim = jaccard(t1, t2)
+                    if sim >= threshold:
+                        pairs.append((s1, id1, s2, id2, round(sim, 3)))
+    return pairs
+
+
+def stratify(items: List[dict], seed: int) -> Tuple[Dict[str, List[dict]], dict]:
     rng = random.Random(seed)
-    # Placeholder: group by answerable/difficulty if present; real impl uses expert labels
-    answerable = [i for i in items if not i.get("unanswerable")]
-    unanswerable = [i for i in items if i.get("unanswerable")]
-    rng.shuffle(answerable)
+    answerable = [i for i in items if not i.get("unanswerable", False) and i.get("answerable", True)]
+    unanswerable = [i for i in items if i.get("unanswerable", False) or not i.get("answerable", True)]
+
+    # Group answerable by difficulty for better stratification when labels present
+    by_diff: Dict[str, List[dict]] = {"easy": [], "medium": [], "hard": [], "unknown": []}
+    for it in answerable:
+        d = (it.get("difficulty") or "unknown").lower()
+        by_diff.get(d, by_diff["unknown"]).append(it)
+
+    for pool in by_diff.values():
+        rng.shuffle(pool)
     rng.shuffle(unanswerable)
-    # Simplified assignment for skeleton; full version enforces exact quotas + near-dup checks
-    splits = {"public_dev": [], "calibration": [], "private_gold": []}
-    # Assign unanswerable first
+
+    splits: Dict[str, List[dict]] = {k: [] for k in QUOTAS}
+    shortfalls = {}
+
+    # Assign unanswerable first (exact when possible)
+    u_remaining = list(unanswerable)
     for split, q in QUOTAS.items():
-        n = q["unanswerable"]
-        splits[split].extend(unanswerable[:n])
-        unanswerable = unanswerable[n:]
-    # Remaining to answerable pools (real: by tier)
-    remaining = answerable + unanswerable
-    rng.shuffle(remaining)
-    idx = 0
+        need = q["unanswerable"]
+        take = min(need, len(u_remaining))
+        splits[split].extend(u_remaining[:take])
+        u_remaining = u_remaining[take:]
+        if take < need:
+            shortfalls.setdefault(split, {})["unanswerable"] = need - take
+
+    # Assign answerable, preferring difficulty balance when possible
+    a_remaining = {k: list(v) for k, v in by_diff.items()}
     for split, q in QUOTAS.items():
-        need = q["total"] - len(splits[split])
-        splits[split].extend(remaining[idx:idx + need])
-        idx += need
-    return splits
+        need_a = q["answerable"]
+        assigned = 0
+        # Prefer proportional draw from known difficulties
+        for diff, target_frac in DIFFICULTY_TARGETS.items():
+            target_n = int(round(need_a * target_frac))
+            pool = a_remaining.get(diff, [])
+            take = min(target_n, len(pool), need_a - assigned)
+            splits[split].extend(pool[:take])
+            a_remaining[diff] = pool[take:]
+            assigned += take
+        # Fill remainder from any remaining answerable (including unknown)
+        if assigned < need_a:
+            all_rem = []
+            for pool in a_remaining.values():
+                all_rem.extend(pool)
+            rng.shuffle(all_rem)
+            take = min(need_a - assigned, len(all_rem))
+            splits[split].extend(all_rem[:take])
+            # Remove taken from pools (simple rebuild)
+            taken_ids = {it.get("id") for it in all_rem[:take]}
+            for d in a_remaining:
+                a_remaining[d] = [it for it in a_remaining[d] if it.get("id") not in taken_ids]
+            assigned += take
+        if assigned < need_a:
+            shortfalls.setdefault(split, {})["answerable"] = need_a - assigned
+
+    meta = {
+        "seed": seed,
+        "input_counts": {"answerable": len(answerable), "unanswerable": len(unanswerable)},
+        "shortfalls": shortfalls,
+        "cross_near_dups": len(find_cross_split_near_dups(splits)),
+    }
+    return splits, meta
 
 
 def main() -> None:
@@ -65,18 +146,25 @@ def main() -> None:
     ap.add_argument("--out-dir", type=Path, default=Path("evalset/splits"))
     args = ap.parse_args()
     items = load_items(args.input)
-    splits = stratify(items, args.seed)
+    splits, meta = stratify(items, args.seed)
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    manifest = {"seed": args.seed, "counts": {k: len(v) for k, v in splits.items()}}
+    manifest = {
+        "seed": args.seed,
+        "counts": {k: len(v) for k, v in splits.items()},
+        "quotas": QUOTAS,
+        "meta": meta,
+    }
     for name, batch in splits.items():
         out = args.out_dir / f"{name}.jsonl"
         with out.open("w") as f:
             for item in batch:
                 f.write(json.dumps(item) + "\n")
-        print(f"{name}: {len(batch)} items -> {out}")
+        print(f"{name}: {len(batch)} items -> {out}", file=sys.stderr)
     with (args.out_dir / "splits_manifest.json").open("w") as f:
         json.dump(manifest, f, indent=2)
-    print(f"Manifest: seed={args.seed}")
+    print(f"Manifest: seed={args.seed}, shortfalls={meta.get('shortfalls')}", file=sys.stderr)
+    if meta.get("cross_near_dups"):
+        print(f"WARNING: {meta['cross_near_dups']} cross-split near-duplicate pairs flagged (see full report in private validation)", file=sys.stderr)
 
 
 if __name__ == "__main__":
