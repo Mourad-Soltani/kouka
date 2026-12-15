@@ -144,3 +144,19 @@
 ## Blockers
 - Named second expert not yet contacted (founder action).
 - Private gold text not yet authored (correct: experts only).
+
+## This run (2026-12-15)
+- Verified both repos clean; public tests 158 passed initially (core suite).
+- Added `scripts/compute_agreement.py` + `tests/test_agreement.py` for upcoming Week 3 cross-annotation kappa computation (IDs/metrics only; fallback implementation if sklearn absent).
+- Full suite now 160 passed.
+- Week 2 engineer steps remain complete. No private text touched. Denylist intact.
+- Next: founder still needs to contact named second expert (issue #4); experts author private_gold.
+
+## Next steps
+1. Founder: send 1.14b package to named second expert.
+2. Engineer: ready for daily validation once private_gold items arrive (use private emit_g1_g8_report.py). Agreement script ready for W3.
+3. Seals/corpus remain skeleton until freeze.
+
+## Blockers
+- Named second expert contact (founder).
+- Private gold authoring (experts only).
