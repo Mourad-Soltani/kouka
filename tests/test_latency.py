@@ -40,3 +40,15 @@ def test_summary():
     s = latency_summary(FIXTURE_LATENCIES)
     assert s["p50_ms"] == 185.0
     assert s["p95_ms"] == 400.0
+
+
+def test_p50_single_item():
+    assert latency_p50([42.0]) == 42.0
+
+
+def test_p95_single_item():
+    assert latency_p95([42.0]) == 42.0
+
+
+def test_p50_unsorted():
+    assert latency_p50([300.0, 100.0, 200.0]) == 200.0

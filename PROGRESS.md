@@ -179,3 +179,22 @@
 ## Blockers
 - Named second expert not yet contacted (founder action).
 - Private gold text not yet authored (correct: experts only).
+
+## This run (2026-12-15 evening)
+- Verified both working trees clean (public d6c1d5e, private c908d9b).
+- Core tests green (agreement/parse/validate 39 passed; latency+cost edges added).
+- Added latency edge fixtures (single-item, unsorted) and cost zero-token cases.
+- Private corpus readiness confirmed (4 docs, skeleton, seals empty). G1-G8 emitter operational (IDs/codes only).
+- Week 2 engineer steps 2.1-2.8 remain complete. No private text touched. Denylist intact.
+- Founder blocker unchanged: named second expert contact still required for dual-expert gold.
+
+## Next steps (pick up next day / next run)
+1. **Founder (blocking)**: send 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** second expert and record the contact. Signature is the primary remaining gate for dual-expert gold and Week 2 close.
+2. **Engineer**: idle capacity continues on remaining adapter/parse/retrieval edge fixtures or private gold validation runs once experts deliver items (use private `scripts/emit_g1_g8_report.py --public-root <kouka>`). Agreement script ready for W3. Do not author any gold items.
+3. Confirm corpus readiness and seals skeleton remain empty until freeze (verified).
+4. Week 3 baselines still blocked on G1-G8 private_gold authoring by experts.
+5. No private data in public repo; denylist enforced.
+
+## Blockers
+- Named second expert not yet contacted (founder action).
+- Private gold text not yet authored (correct: experts only).

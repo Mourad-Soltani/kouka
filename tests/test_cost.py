@@ -69,3 +69,11 @@ def test_cost_usd_zero_tokens():
 def test_cost_usd_negative_tokens_treated_as_zero():
     # Defensive: negative counts should not produce negative cost
     assert cost_usd(-10, -5, "gpt-4o-mini") == 0.0
+
+
+def test_cost_usd_zero_tokens():
+    assert cost_usd(0, 0, "gpt-4o-mini") == 0.0
+
+
+def test_cost_per_1k_zero_tokens():
+    assert cost_per_1k_queries(0, 0, "gpt-4o-mini") == 0.0
