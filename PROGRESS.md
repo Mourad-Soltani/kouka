@@ -1,9 +1,9 @@
 # Kouka Progress Log
 
 ## Current status
-- **Date**: 2026-12-14
+- **Date**: 2026-12-15
 - **Sprint**: 0
-- **Week / Day**: Week 2 — public sample at 120 items; exact duplicates resolved; near-dup flags documented; embedding cosine pinned; metric edge-case coverage expanded; near-dup fallback tests added; adapter edge tests added; parse single-quote repair added; retrieval fixtures expanded; G1-G8 validation report format documented and emitter live
+- **Week / Day**: Week 2 — public sample at 120 items; exact duplicates resolved; near-dup flags documented; embedding cosine pinned; metric edge-case coverage expanded; near-dup fallback tests added; adapter edge tests added; parse single-quote repair added; retrieval fixtures expanded; G1-G8 validation report format documented and emitter live; Week 3 agreement script ready
 - **Gate status**: Week 1 CLOSED (public side). Private repo `kouka-private` exists and is accessible (token-confirmed; connected-tools 404 was transient). F1 rubric accepted. F2 P1–P4 signed. Public sample at 120 items; schema-compliant, unique IDs, no exact duplicate questions. Exact near-dup pairs resolved 2026-12-11; remaining high-similarity flags (mostly chemistry symbols and geography patterns) documented as acceptable for public_dev lexical proxy in VALIDATION.md. Seal tooling (2.8) + runner --mode=final wire complete and tests green. Private path refuse stub live and tested. 1.14b package ready; outbound send still human-only. Working tree clean. Retriever config hash (2.2) on main. Near-dup now uses pinned embedding cosine (all-MiniLM-L6-v2) when available, falls back to BoW. All unit tests pass (including expanded edge cases and new adapter edges). Full suite green. Validation report emitter (IDs/codes only) live.
 
 ## Small-commit boundary (binding)
@@ -160,3 +160,22 @@
 ## Blockers
 - Named second expert contact (founder).
 - Private gold authoring (experts only).
+
+## This run (2026-12-15 morning)
+- Verified public and private trees clean (public 87c09f2, private 883e566).
+- Core tests green: agreement + validate_evalset 25 passed (after installing pytest/jsonschema).
+- Private corpus readiness confirmed (4 docs, skeleton, seals empty as expected).
+- compute_agreement.py (Week 3 prep for G4 kappa) present and unit-tested.
+- No private text touched. Denylist intact. Week 2 engineer steps 2.1-2.8 remain complete.
+- Founder blocker unchanged: named second expert contact still required for dual-expert gold.
+
+## Next steps (pick up next run)
+1. **Founder (blocking)**: send 1.14b package to a named second expert and record the contact. Signature is the primary remaining gate for dual-expert gold and Week 2 close.
+2. **Engineer**: idle capacity continues on remaining adapter/parse/retrieval edge fixtures or private gold validation runs once experts deliver items (use private scripts/emit_g1_g8_report.py --public-root <kouka>). Do not author any gold items. Agreement script ready for W3 cross-annotation.
+3. Confirm corpus readiness and seals skeleton remain empty until freeze (verified).
+4. Week 3 baselines still blocked on G1-G8 private_gold authoring by experts.
+5. No private data in public repo; denylist enforced.
+
+## Blockers
+- Named second expert not yet contacted (founder action).
+- Private gold text not yet authored (correct: experts only).
