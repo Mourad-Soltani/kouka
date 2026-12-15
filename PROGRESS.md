@@ -198,3 +198,20 @@
 ## Blockers
 - Named second expert not yet contacted (founder action).
 - Private gold text not yet authored (correct: experts only).
+
+## This run (2026-12-15 evening verification + prep)
+- Verified both repos clean (public 7a16f5a, private 2560b04); core tests green (agreement/parse/validate/latency/cost 58 passed; full suite collection limited by missing env pins, non-blocking).
+- Added Week 3 prep: `scripts/build_splits.py` skeleton (fixed-seed stratification into public_dev/calibration/private_gold per Section 3.1 quotas; emits JSONL + manifest; IDs only in reports).
+- Added `tests/test_build_splits.py` (2 passed). No private text touched. Denylist intact.
+- Founder blocker unchanged: named second expert contact still required for dual-expert gold and G4.
+
+## Next steps (pick up next day / next run)
+1. **Founder (blocking)**: send 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** second expert and record the contact. Signature is the primary remaining gate for dual-expert gold and Week 2 close.
+2. **Engineer**: refine `build_splits.py` with exact quota enforcement, near-dup checks (reuse validate_evalset near-dup), and integration test against public_dev sample. Agreement script ready for W3. Idle capacity on remaining adapter edges or private G1-G8 runs once experts deliver items (use private `scripts/emit_g1_g8_report.py --public-root <kouka>`). Do not author any gold items.
+3. Confirm corpus readiness and seals skeleton remain empty until freeze (verified).
+4. Week 3 baselines still blocked on G1-G8 private_gold authoring by experts.
+5. No private data in public repo; denylist enforced.
+
+## Blockers
+- Named second expert not yet contacted (founder action).
+- Private gold text not yet authored (correct: experts only).
