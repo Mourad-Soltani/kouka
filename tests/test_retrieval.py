@@ -90,3 +90,14 @@ def test_config_hash_deterministic() -> None:
     assert h1 == h2
     assert len(h1) == 64
     assert h1 != "missing"
+
+
+def test_retriever_config_hash_includes_components() -> None:
+    """Handoff 2.2: hash incorporates config + embedding + index + corpus_version."""
+    from retrieval import compute_retriever_config_hash  # type: ignore[import]
+    h1 = compute_retriever_config_hash()
+    h2 = compute_retriever_config_hash(embedding_revision="other")
+    assert h1 != h2
+    assert len(h1) == 64
+    # same inputs reproduce
+    assert compute_retriever_config_hash() == h1

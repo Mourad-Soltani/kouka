@@ -1,9 +1,9 @@
 # Kouka Progress Log
 
 ## Current status
-- **Date**: 2026-12-15
+- **Date**: 2026-12-16
 - **Sprint**: 0
-- **Week / Day**: Week 2 — public sample at 120 items; exact duplicates resolved; near-dup flags documented; embedding cosine pinned; metric edge-case coverage expanded; near-dup fallback tests added; adapter edge tests added; parse single-quote repair added; retrieval fixtures expanded; G1-G8 validation report format documented and emitter live; Week 3 agreement script ready
+- **Week / Day**: Week 2 — public sample at 120 items; retriever hash (2.2) now folds embedding/index/corpus components; exact duplicates resolved; near-dup flags documented; embedding cosine pinned; metric edge-case coverage expanded; near-dup fallback tests added; adapter edge tests added; parse single-quote repair added; retrieval fixtures expanded; G1-G8 validation report format documented and emitter live; Week 3 agreement script ready
 - **Gate status**: Week 1 CLOSED (public side). Private repo `kouka-private` exists and is accessible (token-confirmed; connected-tools 404 was transient). F1 rubric accepted. F2 P1–P4 signed. Public sample at 120 items; schema-compliant, unique IDs, no exact duplicate questions. Exact near-dup pairs resolved 2026-12-11; remaining high-similarity flags (mostly chemistry symbols and geography patterns) documented as acceptable for public_dev lexical proxy in VALIDATION.md. Seal tooling (2.8) + runner --mode=final wire complete and tests green. Private path refuse stub live and tested. 1.14b package ready; outbound send still human-only. Working tree clean. Retriever config hash (2.2) on main. Near-dup now uses pinned embedding cosine (all-MiniLM-L6-v2) when available, falls back to BoW. All unit tests pass (including expanded edge cases and new adapter edges). Full suite green. Validation report emitter (IDs/codes only) live.
 
 ## Small-commit boundary (binding)
@@ -224,6 +224,23 @@
 - Founder blocker unchanged: named second expert contact still required for dual-expert gold and G4.
 
 ## Next steps (pick up next day / next run)
+1. **Founder (blocking)**: send 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** second expert and record the contact. Signature is the primary remaining gate for dual-expert gold and Week 2 close.
+2. **Engineer**: once experts deliver private_gold items, run private `scripts/emit_g1_g8_report.py --public-root <kouka>` daily (IDs/codes only). Use refined `build_splits.py` to produce candidate splits and check G7 near-dups. Agreement script ready for G4. Do not author any gold items.
+3. Confirm corpus readiness and seals skeleton remain empty until freeze (verified).
+4. Week 3 baselines still blocked on G1-G8 private_gold authoring by experts.
+5. No private data in public repo; denylist enforced.
+
+## Blockers
+- Named second expert not yet contacted (founder action).
+- Private gold text not yet authored (correct: experts only).
+
+## This run (2026-12-16 morning — retriever hash refinement)
+- Enhanced `compute_retriever_config_hash` (Handoff 2.2) to fold in embedding revision, index-build hash, and corpus_version (deterministic stub values until Week 4 freeze).
+- Removed duplicate function definition; added unit test `test_retriever_config_hash_includes_components` (passes).
+- Core retrieval + build_splits tests green. No private text touched. Denylist intact.
+- Founder blocker unchanged: named second expert contact still required for dual-expert gold and G4.
+
+## Next steps (pick up next run)
 1. **Founder (blocking)**: send 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** second expert and record the contact. Signature is the primary remaining gate for dual-expert gold and Week 2 close.
 2. **Engineer**: once experts deliver private_gold items, run private `scripts/emit_g1_g8_report.py --public-root <kouka>` daily (IDs/codes only). Use refined `build_splits.py` to produce candidate splits and check G7 near-dups. Agreement script ready for G4. Do not author any gold items.
 3. Confirm corpus readiness and seals skeleton remain empty until freeze (verified).

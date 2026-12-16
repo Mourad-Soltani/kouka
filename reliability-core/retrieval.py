@@ -17,16 +17,25 @@ from typing import Any
 
 import hashlib
 
-def compute_retriever_config_hash(config_path: Path | str = "docs/retriever_config.yaml") -> str:
-    """Handoff 2.2 stub: SHA-256 of the canonical config file.
+def compute_retriever_config_hash(
+    config_path: Path | str = "docs/retriever_config.yaml",
+    embedding_revision: str = "stub-all-MiniLM-L6-v2",
+    index_build_hash: str = "skeleton-index-v0",
+    corpus_version: str = "corpus-frozen-skeleton",
+) -> str:
+    """Handoff 2.2: SHA-256 of canonical config + embedding revision + index build hash + corpus_version.
 
-    Rebuild of the same file reproduces the hash. Embedding model revision and
-    index-build hash will be folded in at Week 4 freeze (see ADR-006).
+    Deterministic. Full components fold in at Week 4 freeze (ADR-006).
     """
     path = Path(config_path)
-    if not path.exists():
-        return "missing"
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    config_bytes = path.read_bytes() if path.exists() else b""
+    payload = b"\n".join([
+        config_bytes,
+        embedding_revision.encode(),
+        index_build_hash.encode(),
+        corpus_version.encode(),
+    ])
+    return hashlib.sha256(payload).hexdigest()
 
 
 _TOKEN = re.compile(r"[a-z0-9]+", re.I)
@@ -145,16 +154,3 @@ def retrieve(query: str, top_k: int = 8) -> list[dict[str, Any]]:
     )
 
 
-def compute_retriever_config_hash(config_path: str | Path | None = None) -> str:
-    """Compute SHA-256 of the canonical retriever config (Handoff 2.2).
-
-    Until Week 4 freeze this is a skeleton that hashes the public stub yaml
-    or an empty string if missing. Deterministic.
-    """
-    import hashlib
-
-    if config_path is None:
-        config_path = Path(__file__).resolve().parents[1] / "docs" / "retriever_config.yaml"
-    p = Path(config_path)
-    content = p.read_bytes() if p.exists() else b""
-    return hashlib.sha256(content).hexdigest()
