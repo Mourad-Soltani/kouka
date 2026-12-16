@@ -56,21 +56,53 @@ def jaccard(a: set[str], b: set[str]) -> float:
 
 
 def find_cross_split_near_dups(splits: Dict[str, List[dict]], threshold: float = 0.75) -> List[Tuple[str, str, str, str, float]]:
-    """Flag near-duplicate question pairs that cross splits (IDs only)."""
-    pairs = []
-    split_names = list(splits.keys())
-    for i, s1 in enumerate(split_names):
-        for s2 in split_names[i + 1:]:
-            for it1 in splits[s1]:
+    """Flag near-duplicate question pairs that cross splits (IDs only).
+
+    Uses the same near-dup detector as validate_evalset.py (embedding cosine when
+    available, otherwise BoW/Jaccard) so G7 checks stay consistent.
+    """
+    try:
+        # Lazy import to keep script self-contained if validate_evalset moves
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "validate_evalset",
+            Path(__file__).parent / "validate_evalset.py",
+        )
+        if spec and spec.loader:
+            ve = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(ve)
+            find_near = ve.find_near_duplicates
+        else:
+            raise ImportError
+    except Exception:
+        # Fallback to pure Jaccard if import fails
+        def find_near(items):
+            pairs = []
+            for i, it1 in enumerate(items):
                 t1 = _tokens(it1.get("question", ""))
                 id1 = it1.get("id", "?")
-                for it2 in splits[s2]:
+                for it2 in items[i + 1:]:
                     t2 = _tokens(it2.get("question", ""))
                     id2 = it2.get("id", "?")
                     sim = jaccard(t1, t2)
                     if sim >= threshold:
-                        pairs.append((s1, id1, s2, id2, round(sim, 3)))
-    return pairs
+                        pairs.append((id1, id2, sim, True, "jaccard"))
+            return pairs
+
+    # Flatten with split tags for cross detection
+    tagged = []
+    for split_name, batch in splits.items():
+        for it in batch:
+            tagged.append({**it, "_split": split_name})
+    raw_pairs = find_near(tagged)
+    cross_pairs = []
+    for id1, id2, sim, _cross, method in raw_pairs:
+        # Recover splits (simple lookup; IDs are unique)
+        s1 = next((it["_split"] for it in tagged if it.get("id") == id1), "?")
+        s2 = next((it["_split"] for it in tagged if it.get("id") == id2), "?")
+        if s1 != s2 and sim >= threshold:
+            cross_pairs.append((s1, id1, s2, id2, round(float(sim), 3)))
+    return cross_pairs
 
 
 def stratify(items: List[dict], seed: int) -> Tuple[Dict[str, List[dict]], dict]:

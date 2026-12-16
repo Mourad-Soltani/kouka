@@ -234,15 +234,14 @@
 - Named second expert not yet contacted (founder action).
 - Private gold text not yet authored (correct: experts only).
 
-## This run (2026-12-16 morning — retriever hash refinement)
-- Enhanced `compute_retriever_config_hash` (Handoff 2.2) to fold in embedding revision, index-build hash, and corpus_version (deterministic stub values until Week 4 freeze).
-- Removed duplicate function definition; added unit test `test_retriever_config_hash_includes_components` (passes).
-- Core retrieval + build_splits tests green. No private text touched. Denylist intact.
+## This run (2026-12-16 afternoon — near-dup consistency)
+- Updated `scripts/build_splits.py` `find_cross_split_near_dups` to reuse the same near-duplicate detector as `validate_evalset.py` (embedding cosine when sentence-transformers available, otherwise BoW/Jaccard fallback). Keeps G7 checks consistent across tools.
+- Existing tests still pass (4/4). No private text touched. Denylist intact.
 - Founder blocker unchanged: named second expert contact still required for dual-expert gold and G4.
 
 ## Next steps (pick up next run)
 1. **Founder (blocking)**: send 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** second expert and record the contact. Signature is the primary remaining gate for dual-expert gold and Week 2 close.
-2. **Engineer**: once experts deliver private_gold items, run private `scripts/emit_g1_g8_report.py --public-root <kouka>` daily (IDs/codes only). Use refined `build_splits.py` to produce candidate splits and check G7 near-dups. Agreement script ready for G4. Do not author any gold items.
+2. **Engineer**: once experts deliver private_gold items, run private `scripts/emit_g1_g8_report.py --public-root <kouka>` daily (IDs/codes only). Use refined `build_splits.py` (now consistent near-dup) to produce candidate splits and check G7 near-dups. Agreement script ready for G4. Do not author any gold items.
 3. Confirm corpus readiness and seals skeleton remain empty until freeze (verified).
 4. Week 3 baselines still blocked on G1-G8 private_gold authoring by experts.
 5. No private data in public repo; denylist enforced.
@@ -250,3 +249,4 @@
 ## Blockers
 - Named second expert not yet contacted (founder action).
 - Private gold text not yet authored (correct: experts only).
+
