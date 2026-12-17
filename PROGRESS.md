@@ -10,6 +10,24 @@
 - **Direct to main** (after tests green): `harness/`, `tests/`, `scripts/`, `docs/` (non-metrics), `SECURITY.md`, `PROGRESS.md`, public `evalset/*.jsonl` samples.
 - **Branch + PR**: `reliability-core/`, `docs/metrics.yaml`, `evalset/schema.json`, `scorecard/PREREGISTRATION.md`, `PLAN.md`, any ADR, deletes, dependency changes, kouka-private.
 
+
+## This run (2026-12-17 evening)
+- Evening verification: both repos clean (public a545806, private abb7339). No partial work from morning remaining.
+- Confirmed Week 2 engineer steps 2.1–2.8 complete on public surface; private G1-G8 emitter and corpus skeleton intact.
+- No new code. Working trees clean. Denylist enforced. No private text.
+- Founder blocker unchanged: named second expert contact/signature still required.
+
+## Next steps (pick up next day / next run)
+1. **Founder (blocking)**: send 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** second expert and record the contact. Signature is the primary remaining gate for dual-expert gold, G4, and Week 2 close.
+2. **Engineer**: once experts deliver private_gold items, run private `scripts/emit_g1_g8_report.py --public-root <kouka>` daily (IDs/codes only). Use `build_splits.py` for candidate splits and G7 checks. Agreement script ready for G4. Do not author any gold items.
+3. Confirm corpus readiness and seals skeleton remain empty until freeze (verified).
+4. Week 3 baselines still blocked on G1-G8 private_gold authoring by experts.
+5. No private data in public repo; denylist enforced.
+
+## Blockers
+- Named second expert not yet contacted (founder action).
+- Private gold text not yet authored (correct: experts only).
+
 ## This run (2026-12-17)
 - Verified both repos clean and accessible (public latest 617090d, private latest f4cc656).
 - Week 1 public-side items confirmed complete: dual repos, PLAN.md + ADRs 001-003 (D1/D3/D4), schema.json, lockfiles, smoke test (placeholder + runner), corpus-frozen tag in private, expert rubric accepted.
