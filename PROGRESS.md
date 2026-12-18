@@ -398,3 +398,19 @@
 ## Blockers
 - Named second expert not yet contacted (founder action).
 - Private gold text not yet authored (correct: experts only).
+
+## This run (2026-12-18 morning)
+- Re-inspected both repos with provided token (public c22f0a9, private pushed 2026-12-18T06:03Z). Trees clean.
+- Week 1 fully closed. Week 2 engineer steps 2.1–2.8 confirmed complete. Private corpus skeleton, seals empty, G1-G8 emitter present.
+- No new code: primary remaining gate is founder 1.14b send to named second expert.
+- Denylist intact. No private data in public. Expert ownership of gold text respected.
+- Next concrete engineer action waits on private_gold delivery for daily validation runs.
+
+## Next steps (pick up next run)
+1. **Founder (blocking)**: send 1.14b package to a named second expert and record signature.
+2. **Engineer**: on private_gold arrival, run private emit_g1_g8_report.py daily (IDs/codes only). build_splits.py and agreement script ready. Do not author gold items.
+3. Maintain empty seals until freeze. Week 3 baselines remain blocked on G1-G8.
+
+## Blockers
+- Named second expert not yet contacted (founder action).
+- Private gold text not yet authored (correct: experts only).
