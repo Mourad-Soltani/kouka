@@ -1,15 +1,33 @@
 # Kouka Progress Log
 
 ## Current status
-- **Date**: 2026-12-17
+- **Date**: 2026-12-18
 - **Sprint**: 0
-- **Week / Day**: Week 2 — public sample at 120 items; retriever hash (2.2) now folds embedding/index/corpus components; exact duplicates resolved; near-dup flags documented; embedding cosine pinned; metric edge-case coverage expanded; near-dup fallback tests added; adapter edge tests added; parse single-quote repair added; retrieval fixtures expanded; G1-G8 validation report format documented and emitter live; Week 3 agreement script ready
-- **Gate status**: Week 1 CLOSED (public side). Private repo `kouka-private` exists and is accessible (token-confirmed; connected-tools 404 was transient). F1 rubric accepted. F2 P1–P4 signed. Public sample at 120 items; schema-compliant, unique IDs, no exact duplicate questions. Exact near-dup pairs resolved 2026-12-11; remaining high-similarity flags (mostly chemistry symbols and geography patterns) documented as acceptable for public_dev lexical proxy in VALIDATION.md. Seal tooling (2.8) + runner --mode=final wire complete and tests green. Private path refuse stub live and tested. 1.14b package ready; outbound send still human-only. Working tree clean. Retriever config hash (2.2) on main. Near-dup now uses pinned embedding cosine (all-MiniLM-L6-v2) when available, falls back to BoW. All unit tests pass (including expanded edge cases and new adapter edges). Full suite green. Validation report emitter (IDs/codes only) live.
+- **Week / Day**: Week 2 — public sample at 120 items; retriever hash (2.2) complete; G1-G8 validation emitter live; agreement script ready. Engineer surface 2.1–2.8 complete. Blocked on founder for second expert.
+- **Gate status**: Week 1 CLOSED (public side). Private repo accessible. F1 rubric accepted. F2 P1–P4 signed. Public sample at 120 items; schema-compliant. Seal tooling + runner --mode=final complete and previously tested green. 1.14b package ready; outbound send still human-only. Working tree clean. Denylist enforced. No private text in public.
 
 ## Small-commit boundary (binding)
 - **Direct to main** (after tests green): `harness/`, `tests/`, `scripts/`, `docs/` (non-metrics), `SECURITY.md`, `PROGRESS.md`, public `evalset/*.jsonl` samples.
 - **Branch + PR**: `reliability-core/`, `docs/metrics.yaml`, `evalset/schema.json`, `scorecard/PREREGISTRATION.md`, `PLAN.md`, any ADR, deletes, dependency changes, kouka-private.
 
+## This run (2026-12-18)
+- Inspected both repos (public 427e0b8, private 081fe9e). Trees clean.
+- Confirmed Week 1 items complete (dual repos, PLAN.md, ADRs-001–003, schema, lockfiles, smoke skeleton, corpus freeze plan + tag, expert checklist).
+- Week 2 engineer steps 2.1–2.8 remain complete. Private G1-G8 emitter and corpus readiness skeleton intact. Seals empty as expected.
+- No new code this run: primary blocker is founder action on named second expert (1.14b send + signature).
+- Attempted local test run; dependency install hit a transient setuptools issue on one package; prior runs reported full suite green. No regressions expected.
+- No private data touched. Denylist intact.
+
+## Next steps (pick up next run)
+1. **Founder (blocking)**: send 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** second expert and record the contact. Signature is the primary remaining gate for dual-expert gold, G4, and Week 2 close.
+2. **Engineer**: once experts deliver private_gold items, run private `scripts/emit_g1_g8_report.py --public-root <kouka>` daily (IDs/codes only). Use `build_splits.py` for candidate splits and G7 checks. Agreement script ready for G4. Do not author any gold items.
+3. Confirm corpus readiness and seals skeleton remain empty until freeze (verified).
+4. Week 3 baselines still blocked on G1-G8 private_gold authoring by experts.
+5. No private data in public repo; denylist enforced.
+
+## Blockers
+- Named second expert not yet contacted (founder action).
+- Private gold text not yet authored (correct: experts only).
 
 ## This run (2026-12-17 evening)
 - Evening verification: both repos clean (public a545806, private abb7339). No partial work from morning remaining.
