@@ -1,3 +1,19 @@
+## This run (2026-12-19 evening close)
+- Evening verification (~20:10 CET): both working trees clean (public 44c7c2e, private d05a86c). No partial work from morning remaining.
+- Confirmed Week 1 closed, Week 2 engineer steps 2.1–2.8 complete. Private G1-G8 emitter, corpus readiness skeleton (README + anchor_map + corpus_manifest + raw), empty seals (.gitkeep) intact.
+- No new feature code. Denylist enforced. No private text in public repo. Expert ownership of gold text respected.
+- Founder blocker unchanged: named second expert contact/signature still required for dual-expert gold, G4, and Week 2 close. Package ready at docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md; issue #4 open.
+
+## Next steps (pick up next day / next run)
+1. **Founder (blocking)**: send 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** second expert and record the contact/signature. This unblocks dual-expert gold, G4, and Week 2 close.
+2. **Engineer**: once experts deliver private_gold items, run private `scripts/emit_g1_g8_report.py --public-root <kouka>` daily (IDs/codes only). Use `build_splits.py` for candidate splits (near-dup consistent). Agreement script ready for G4. Do not author any gold items.
+3. Maintain empty seals until freeze. Week 3 baselines remain blocked on G1-G8 private_gold authoring by experts.
+4. No private data in public repo; denylist enforced.
+
+## Blockers
+- Named second expert not yet contacted (founder action).
+- Private gold text not yet authored (correct: experts only).
+
 ## This run (2026-12-19 mid-morning verification)
 - Inspected both repos with provided token (public HEAD 5fb233c, private 6493b30). Working trees clean.
 - Core validation tests (schema, validate_evalset, denylist): 29 passed (pydantic missing for one schema test; non-blocking, prior full suite green).
