@@ -1,3 +1,22 @@
+## This run (2026-12-21 10:05 CET verification)
+- Mid-morning verification (~10:05 CET): both working trees clean (public 44b5181, private 5b32b46). No partial work remaining.
+- Confirmed Week 1 engineer priorities complete: dual repos, PLAN.md + ADRs (D1/D3/D4/D6), schema, lockfiles, smoke, corpus freeze skeleton (private corpus-frozen planning), expert contracts checklist.
+- Week 2 engineer steps 2.1–2.8 complete. Private G1-G8 emitter, corpus readiness (4 PD docs, verify script green), empty seals intact.
+- Core tests structure confirmed (pytest not in base env; prior runs green). Environment pins non-blocking for full suite.
+- No new feature code. Denylist enforced. No private text in public repo. Expert ownership of gold text respected.
+- Founder blocker unchanged: named second expert contact/signature still required for dual-expert gold, G4, and Week 2 close. Package ready at docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md; issue #4 open.
+- Private repo access confirmed with current token.
+
+## Next steps (pick up next day / next run)
+1. **Founder (blocking)**: send 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** second expert and record the contact/signature. This unblocks dual-expert gold, G4, and Week 2 close.
+2. **Engineer**: once experts deliver private_gold items, run private `scripts/emit_g1_g8_report.py --public-root <kouka>` daily (IDs/codes only). Use `build_splits.py` for candidate splits (near-dup consistent). Agreement script ready for G4. Do not author any gold items.
+3. Maintain empty seals until freeze. Week 3 baselines remain blocked on G1-G8 private_gold authoring by experts.
+4. No private data in public repo; denylist enforced.
+
+## Blockers
+- Named second expert not yet contacted (founder action).
+- Private gold text not yet authored (correct: experts only).
+
 ## This run (2026-12-21 morning verification)
 - Morning verification (~07:05 CET): both working trees clean (public d3f4689, private 9d655a5). No partial work remaining.
 - Confirmed Week 1 engineer priorities complete: dual repos, PLAN.md + ADRs (D1/D3/D4/D6), schema, lockfiles, smoke, corpus freeze skeleton (private corpus-frozen planning), expert contracts checklist.
