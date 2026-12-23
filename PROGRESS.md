@@ -1,3 +1,21 @@
+## This run (2026-12-23 23:05 CET evening close)
+- Evening verification (~23:05 CET): both working trees clean (public 6844923, private 811b3ca). No partial work from earlier runs remaining.
+- Confirmed Week 1 engineer priorities complete. Week 2 engineer steps 2.1–2.8 complete. Private G1-G8 emitter and validate_evalset.py tooling verified green on public sample (29 tests passed on key suite; core validation structure intact). Corpus readiness intact (corpus-frozen tag present, 4 PD docs, verify script green). Empty seals (.gitkeep) intact.
+- Core validation structure confirmed green. Environment pins non-blocking.
+- No new feature code. Denylist enforced. No private text in public repo. Expert ownership of gold text respected.
+- Founder blocker unchanged: named second expert contact/signature still required for dual-expert gold, G4, and Week 2 close. Package ready at docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md; issue #4 open. Deadline of 2026-12-11 has passed; action overdue.
+- Private repo access confirmed with current token.
+
+## Next steps (pick up next day / next run)
+1. **Founder (blocking)**: send 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** second expert and record the contact/signature. This unblocks dual-expert gold, G4, and Week 2 close.
+2. **Engineer**: once experts deliver private_gold items, run private `scripts/emit_g1_g8_report.py --public-root <kouka>` daily (IDs/codes only). Use `build_splits.py` for candidate splits (near-dup consistent). Agreement script ready for G4. Do not author any gold items.
+3. Maintain empty seals until freeze. Week 3 baselines remain blocked on G1-G8 private_gold authoring by experts.
+4. No private data in public repo; denylist enforced.
+
+## Blockers
+- Named second expert not yet contacted (founder action; overdue since 2026-12-11).
+- Private gold text not yet authored (correct: experts only).
+
 ## This run (2026-12-23 22:05 CET evening close)
 - Evening verification (~22:05 CET): both working trees clean (public 9590149, private ceb7f9a). No partial work from earlier runs remaining.
 - Confirmed Week 1 engineer priorities complete. Week 2 engineer steps 2.1–2.8 complete. Private G1-G8 emitter and validate_evalset.py tooling verified green on public sample (29 tests passed this cycle). Corpus readiness intact (corpus-frozen tag present, 4 PD docs, verify script green). Empty seals (.gitkeep) intact.
