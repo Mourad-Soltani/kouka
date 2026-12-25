@@ -1078,3 +1078,23 @@
 ## Blockers
 - Named second expert not yet contacted (founder action; overdue since 2026-12-11).
 - Private gold text not yet authored (correct: experts only).
+
+## This run (2026-12-25 18:35 CET — valuation-target request)
+
+- Request received: "Execute next stage until 250-300 is achieved".
+- Inspected both repos and current PROGRESS. Working trees clean (public 115306a, private 245cb6d).
+- **Hard stop confirmed**: Week 1 complete, Week 2 engineer steps 2.1–2.8 complete. All remaining Week 2 / Week 3 progress that moves valuation toward the $250–300 M band requires dual-expert private_gold.
+- Engineer cannot author gold text (handoff rule: experts own gold items; engineer validates IDs/codes only).
+- Founder blocker (1.14b second expert) remains open and **14 days overdue** (deadline was 2026-12-11). Package ready at `docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`; issue #4 open.
+- No code, schema, or seal changes made this turn. Denylist respected. No private data in public repo.
+- Valuation note (context only): as-is remains ~$12 M until sealed gold + early external signals exist. The $250–300 M band is a later-stage target, not reachable by engineer scaffolding alone.
+
+## Next steps (pick up next run)
+1. **Founder (blocking, critical, overdue)**: send the 1.14b package to a **named** second expert and record contact/signature. This is the single action that unblocks dual-expert gold, G4, Week 2 close, and any path toward higher valuation.
+2. **Engineer** (only after private_gold items arrive from experts): run private `scripts/emit_g1_g8_report.py` daily (IDs/codes only), prepare candidate splits with `build_splits.py`, keep agreement tooling ready for G4. Do **not** author gold items.
+3. Maintain empty seals until freeze. Week 3 baselines stay blocked on G1–G8.
+4. No private data in public repo; denylist enforced.
+
+## Blockers
+- Named second expert not yet contacted (founder action; overdue since 2026-12-11 — now 14 days).
+- Private gold text not yet authored (correct: experts only).
