@@ -26,4 +26,4 @@ See `SECOND_EXPERT_1_14b_2026-12-06.md`. Send checklist:
 - Signature of second expert remains the primary remaining gate for dual-expert gold, G4 (cross-annotation), and full Week 2 close.
 - Do not invent expert identities. Founder action only.
 
-**Last updated:** 2026-12-17
+**Last updated:** 2026-12-28 (morning verification — second expert still pending, 17 days overdue)
