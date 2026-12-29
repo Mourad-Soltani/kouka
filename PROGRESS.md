@@ -1,3 +1,25 @@
+## This run (2026-12-29 18:21 CET — evening close)
+
+- Evening verification (~18:21 CET): re-cloned public repo; working tree clean (public 84cb0e6). Private repo (kouka-private) not accessible with provided token (404 / auth failure; not listed in repo list). No partial work from prior 10:05 CET midday verification remaining.
+- Confirmed Week 1 engineer priorities (1.1-1.13) remain complete. Week 2 engineer steps 2.1–2.8 remain complete. Private G1-G8 emitter and corpus readiness skeleton assumed intact from prior reports; empty seals intact.
+- Core validation structure confirmed from prior runs (tests previously green under available deps). No new feature code this evening.
+- Denylist enforced. No private text in public repo. Expert ownership of gold text respected (engineer validates IDs/codes only).
+- Founder blocker unchanged and **overdue**: named second expert contact/signature still required for dual-expert gold, G4, Week 2 close, and any path toward higher valuation. Package ready at `docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`; issue #4 open. Original deadline 2026-12-11 has passed (now 18 days overdue as of 2026-12-29).
+- Hard stop on gold gate remains: engineer scaffolding alone cannot move valuation; dual-expert private_gold is required.
+- Note: private repo access issue flagged; token may lack private scope or repo not created/visible.
+
+## Next steps (pick up next day / next run)
+1. **Founder (blocking, critical, overdue)**: send the 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** second expert and record the contact/signature. This is the single action that unblocks dual-expert gold, G4, Week 2 close, and any path toward higher valuation.
+2. **Engineer** (only after private_gold items arrive from experts): run private `scripts/emit_g1_g8_report.py --public-root <kouka>` daily (IDs/codes only). Use refined `build_splits.py` (near-dup consistent with validate_evalset) to produce candidate splits and check G7 near-dups. Agreement script ready for G4. Do **not** author any gold items.
+3. Maintain empty seals until freeze. Week 3 baselines remain blocked on G1-G8 private_gold authoring by experts.
+4. No private data in public repo; denylist enforced.
+5. Resolve private repo access if token scopes need updating for future private commits.
+
+## Blockers
+- Named second expert not yet contacted (founder action; overdue since 2026-12-11 — now 18 days).
+- Private gold text not yet authored (correct: experts only).
+- Private repo (kouka-private) not accessible via provided token in this environment.
+
 ## This run (2026-12-29 10:05 CET — midday verification)
 
 - Midday verification (~10:05 CET): re-cloned both repos; working trees clean (public c98e3e4, private 2071568). No partial work from prior 07:00 CET morning verification remaining.
