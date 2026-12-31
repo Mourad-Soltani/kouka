@@ -1,3 +1,26 @@
+## This run (2026-12-31 22:03 CET — evening close)
+
+- Evening verification (~22:03 CET): re-cloned both repos with provided token; working trees clean (public 4e48e5f, private 70896b5). No partial work from prior 18:22 CET evening close remaining.
+- Confirmed Week 1 engineer priorities (1.1-1.13) remain complete. Week 2 engineer steps 2.1–2.8 remain complete. Private G1-G8 emitter (`scripts/emit_g1_g8_report.py`), corpus readiness skeleton (4 PD docs, eval_eligible=3, corpus-frozen tag present in private), and empty seals (`.gitkeep` only) intact.
+- Core validation structure confirmed from prior runs (tests previously green under available deps; sandbox Python 3.10/3.11 dep install limited this run). No new feature code this evening.
+- Denylist enforced. No private text in public repo. Expert ownership of gold text respected (engineer validates IDs/codes only).
+- Founder blocker unchanged and **overdue**: named second expert contact/signature still required for dual-expert gold, G4, Week 2 close, and any path toward higher valuation. Package ready at `docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`; issue #4 open. Original deadline 2026-12-11 has passed (now 20 days overdue as of 2026-12-31).
+- Hard stop on gold gate remains: engineer scaffolding alone cannot move valuation; dual-expert private_gold is required.
+- Private access confirmed with token; scopes sufficient for both repos.
+- Open decisions: D1/D3/D4/D6 recorded as ADRs; D2 (Week 4 Day 1) and D5 (Week 5 Day 1) remain open with defaults applicable if unanswered by deadline.
+- Year-end note: Sprint 0 engineer scaffolding for Weeks 1-2 is stable; progress on gold gates and valuation remains fully blocked on founder/expert action.
+
+## Next steps (pick up next day / next run)
+1. **Founder (blocking, critical, overdue)**: send the 1.14b package (`docs/founder/SECOND_EXPERT_1_14b_2026-12-06.md`) to a **named** second expert and record the contact/signature. This is the single action that unblocks dual-expert gold, G4, Week 2 close, and any path toward higher valuation.
+2. **Engineer** (only after private_gold items arrive from experts): run private `scripts/emit_g1_g8_report.py --public-root <kouka>` daily (IDs/codes only). Use refined `build_splits.py` (near-dup consistent with validate_evalset) to produce candidate splits and check G7 near-dups. Agreement script ready for G4. Do **not** author any gold items.
+3. Maintain empty seals until freeze. Week 3 baselines remain blocked on G1-G8 private_gold authoring by experts.
+4. Prepare for D2 settlement (statistical thresholds) ahead of Week 4 Day 1; record as ADR if decided or default applied.
+5. No private data in public repo; denylist enforced.
+
+## Blockers
+- Named second expert not yet contacted (founder action; overdue since 2026-12-11 — now 20 days).
+- Private gold text not yet authored (correct: experts only).
+
 ## This run (2026-12-31 18:22 CET — evening close)
 
 - Evening verification (~18:22 CET): re-cloned both repos with provided token; working trees clean (public 8d446ec, private a69f523). No partial work from prior 10:05 CET midday verification remaining.
